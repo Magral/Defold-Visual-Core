@@ -8,9 +8,7 @@ main_collection = /main/example.collectionc
 width = 960
 height = 540
 vsync = 1
-
-[engine]
-max_fps = 60
+update_frequency = 60
 
 [android]
 package = org.magral.visualcore.organic

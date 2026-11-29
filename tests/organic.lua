@@ -1,6 +1,7 @@
 local Jelly = require "visual_core.jelly_motion"
 local Layout = require "visual_core.screen_layout"
 local Geometry = require "visual_core.effect_geometry"
+local Water = require "visual_core.water_motion"
 local Motion = require "visual_core.organic_motion"
 
 local function near(a, b)
@@ -54,6 +55,12 @@ near(scale, .04)
 near(opacity, 0)
 near(Motion.breathing_scale(0, 0), 1)
 near(Motion.damage_shape(10), .965)
+
+near(Water.wrap(112, 100, 10), 92)
+near(Water.wrap(89, 100, 10), 109)
+local vx, vy = Water.flow(0, 0, 0)
+near(vx, 12)
+near(vy, 12)
 
 local enabled = {}
 gui = {set_enabled = function(node, value) enabled[node] = value end}
