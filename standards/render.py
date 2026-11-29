@@ -17,7 +17,7 @@ def render(current, standard):
     if not markers:
         if current:
             return block + b"\n\n" + current
-        return b"# AGENTS.md\n\n" + block + b"\n\n## Правила проекта\n"
+        return b"# AGENTS.md\n\n" + block + "\n\n## Правила проекта\n".encode()
     if [match[1] for match in markers] != [b"begin", b"end"]:
         raise ValueError("Ожидается ровно одна пара маркеров в правильном порядке")
     return current[:markers[0].start()] + block + (

@@ -13,8 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: python3 -m unittest discover -s standards -p 'test_*.py'
-      - run: python3 standards/render.py --check standards/AGENTS.template.md
+      - name: Проверить шаблон и обновление AGENTS.md
+        shell: bash
+        run: |
+          python3 -m unittest discover -s standards -p 'test_*.py' 2>&1 | tee standard-check.log
+          python3 standards/render.py --check standards/AGENTS.template.md 2>&1 | tee -a standard-check.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standard-check
+          path: standard-check.log
+          retention-days: 90
   sync:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     needs: check
