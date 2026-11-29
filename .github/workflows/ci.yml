@@ -17,7 +17,7 @@ defaults:
 jobs:
   lua-tests:
     name: Lua 5.1 tests and syntax
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
 
   defold-arm64:
     name: Defold Android ARM64 package verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -81,7 +81,7 @@ jobs:
 
   planetary-balance:
     name: Planetary balance (worlds ${{ matrix.first }}+)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -109,7 +109,7 @@ jobs:
 
   defold-smoke:
     name: Defold runtime smoke (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -140,7 +140,7 @@ jobs:
 
   android-runtime:
     name: Defold Android runtime (API 35)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
