@@ -1,0 +1,86 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(process.argv[2]);
+const types = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm' };
+
+async function main() {
+    const server = http.createServer((request, response) => {
+        const pathname = new URL(request.url, 'http://localhost').pathname;
+        if (pathname === "/favicon.ico") {
+            response.writeHead(204).end();
+            return;
+        }
+        const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+        if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+            response.writeHead(404).end();
+            return;
+        }
+        response.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+        fs.createReadStream(file).pipe(response);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    let browser;
+    try {
+        browser = await chromium.launch({
+            executablePath: process.env.CHROMIUM_PATH || undefined,
+            args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+        });
+        const page = await browser.newPage({ viewport: { width: 960, height: 640 } });
+        const errors = [];
+        const modes = new Set();
+        page.on('pageerror', (error) => errors.push(error.message));
+        page.on('console', (message) => {
+            const text = message.text();
+            const match = text.match(/VCORE_MODE (\w+)/);
+            if (match) modes.add(match[1]);
+            if (message.type() === 'error' || /ERROR:(SCRIPT|GRAPHICS|RENDER|RESOURCE)/.test(text)) errors.push(text);
+        });
+        const finished = page.waitForEvent('console', {
+            predicate: (message) => message.text().includes('VCORE_CATALOG_OK'),
+            timeout: 30000,
+        });
+        finished.catch(() => {});
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        try {
+            await finished;
+        } catch (error) {
+            throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
+        }
+        assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'geometry', 'particles',
+            'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement']);
+        const canvas = page.locator('canvas').first();
+        const bounds = await canvas.boundingBox();
+        assert(bounds);
+        const selected = page.waitForEvent('console', {
+            predicate: (message) => message.text().includes('VCORE_SELECTED noise'),
+            timeout: 5000,
+        });
+        selected.catch(() => {});
+        await canvas.click({ position: { x: bounds.width * 0.80, y: bounds.height * 0.147 } });
+        await selected;
+        const after = await canvas.screenshot();
+        const next = page.waitForEvent('console', {
+            predicate: (message) => message.text().includes('VCORE_SELECTED water'),
+            timeout: 5000,
+        });
+        next.catch(() => {});
+        await page.keyboard.press('ArrowRight');
+        await next;
+        const water = await canvas.screenshot();
+        assert(!after.equals(water), 'Changing effects should change the rendered canvas');
+        assert.deepEqual(errors, []);
+        if (process.argv[3]) fs.writeFileSync(process.argv[3], after);
+        console.log('Defold WASM catalog and input smoke passed');
+    } finally {
+        if (browser) await browser.close();
+        await new Promise((resolve) => server.close(resolve));
+    }
+}
+main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});

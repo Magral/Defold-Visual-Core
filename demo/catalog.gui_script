@@ -1,0 +1,264 @@
+local animation = require "visual_core.animation"
+local effects = require "visual_core.effects"
+local geometry = require "visual_core.geometry"
+local particles = require "visual_core.particles"
+local quality = require "visual_core.quality"
+local stats = require "visual_core.frame_stats"
+local raster = require "demo.raster"
+
+local modes = {
+    { "noise", "Procedural noise", "Scale", "shader" },
+    { "water", "Water surface", "Foam", "shader" },
+    { "tissue", "Organic tissue", "Deformation", "shader" },
+    { "atmosphere", "Lighting and atmosphere", "Halo", "shader" },
+    { "geometry", "Generated geometry", "Amplitude" },
+    { "particles", "Particle burst", "Velocity" },
+    { "animation", "Looping animation", "Period" },
+    { "planet", "Planet raster", "Layers", "raster" },
+    { "space", "Stars and nebula", nil, "raster" },
+    { "landscape", "Biome panorama", nil, "raster" },
+    { "palette", "Biome palette", "Temperature", "raster" },
+    { "portrait", "Species portrait", "Defense", "raster" },
+    { "settlement", "Settlement panorama", "Era", "raster" },
+}
+local profiles = { "low", "medium", "high" }
+local center_x, center_y = 346, 339
+local foreground = vmath.vector4(0.85, 0.94, 0.96, 1)
+local muted = vmath.vector4(0.51, 0.68, 0.73, 1)
+local panel = vmath.vector4(0.055, 0.094, 0.14, 1)
+local accent = vmath.vector4(0.10, 0.37, 0.39, 1)
+
+local function box(x, y, w, h, color, layer)
+    local node = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(w, h, 0))
+    gui.set_color(node, color)
+    gui.set_layer(node, layer)
+    return node
+end
+
+local function label(x, y, text, color)
+    local node = gui.new_text_node(vmath.vector3(x, y, 0), text)
+    gui.set_font(node, "default")
+    gui.set_pivot(node, gui.PIVOT_W)
+    gui.set_color(node, color)
+    gui.set_layer(node, "controls")
+    return node
+end
+
+local function button(self, x, y, w, h, title, callback)
+    local node = box(x, y, w, h, panel, "controls")
+    local text = label(x - w / 2 + 11, y, title, foreground)
+    self.buttons[#self.buttons + 1] = { node = node, callback = callback }
+    return node, text
+end
+
+local function show(self)
+    local mode = modes[self.selected]
+    local key, kind = mode[1], mode[4]
+    local limits = quality.profile(profiles[self.profile], {
+        [key] = self.enabled,
+        vignette = self.vignette,
+    })
+    self.limits = limits
+    self.time, self.burst_age = 0, 0
+    self.stats = stats.new(180)
+    self.last_frame = nil
+    self.particle_state = particles.new(self.seed, key == "particles" and limits.particles or 0)
+    for i, tab in ipairs(self.tabs) do
+        gui.set_color(tab, i == self.selected and accent or panel)
+    end
+    for _, node in ipairs(self.marks) do gui.set_enabled(node, false) end
+    gui.set_enabled(self.shader, self.enabled and kind == "shader")
+    gui.set_enabled(self.raster, self.enabled and kind == "raster")
+    gui.set_enabled(self.overlay, limits.vignette)
+    gui.set_enabled(self.pulse, self.enabled and key == "animation")
+    gui.set_text(self.quality, "Quality: " .. profiles[self.profile])
+    gui.set_text(self.enabled_label, self.enabled and "Effect: on" or "Effect: off")
+    gui.set_text(self.overlay_label, limits.vignette and "Vignette: on" or "Vignette: off")
+    gui.set_text(self.seed_label, "Seed: " .. self.seed)
+    gui.set_text(self.amount, mode[3] and string.format("%s: %.2f", mode[3], self.strength) or "")
+    gui.set_enabled(self.less, mode[3] ~= nil)
+    gui.set_enabled(self.more, mode[3] ~= nil)
+    gui.set_enabled(self.less_text, mode[3] ~= nil)
+    gui.set_enabled(self.more_text, mode[3] ~= nil)
+    if self.enabled and kind == "shader" then
+        effects.apply(self.shader, key, 0, self.strength, limits.detail, self.seed)
+    elseif self.enabled and kind == "raster" then
+        local rgba, w, h = raster.render(key, self.seed, self.strength)
+        if self.has_raster then gui.delete_texture("catalog_raster") end
+        assert(gui.new_texture("catalog_raster", w, h, "rgba", rgba, true))
+        self.has_raster = true
+        gui.set_texture(self.raster, "catalog_raster")
+        local scale = math.min(592 / w, 390 / h)
+        gui.set_size(self.raster, vmath.vector3(w * scale, h * scale, 0))
+    end
+end
+
+local function select_mode(self, index)
+    self.selected, self.enabled = index, true
+    show(self)
+    if self.smoke_stage then print("VCORE_SELECTED " .. modes[index][1]) end
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.selected, self.profile, self.seed, self.strength = 1, 2, 42, 0.65
+    self.enabled, self.buttons, self.tabs, self.marks, self.vertices = true, {}, {}, {}, {}
+    box(480, 320, 960, 640, vmath.vector4(0.021, 0.042, 0.072, 1), "background")
+    box(center_x, center_y, 604, 432, panel, "background")
+    label(44, 598, "DEFOLD VISUAL CORE", foreground)
+    label(44, 574, "Effect catalog", muted)
+    label(670, 578, "Select an effect", muted)
+    assert(gui.new_texture("quad", 1, 1, "rgba", string.char(255, 255, 255, 255), false))
+    self.shader = box(center_x, center_y, 600, 428, foreground, "art")
+    self.raster = box(center_x, center_y, 600, 428, foreground, "art")
+    self.overlay = box(center_x, center_y, 600, 428, foreground, "overlay")
+    self.pulse = box(center_x, center_y, 62, 62, vmath.vector4(0.27, 0.88, 0.78, 1), "art")
+    gui.set_texture(self.shader, "quad")
+    gui.set_texture(self.overlay, "quad")
+    effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
+    for i = 1, quality.profile("high").particles do
+        self.marks[i] = box(center_x, center_y, 4, 4, foreground, "art")
+    end
+    for i, mode in ipairs(modes) do
+        self.tabs[i] = button(self, 786, 546 - (i - 1) * 38, 234, 34, mode[2], function()
+            select_mode(self, i)
+        end)
+    end
+    local _, quality_text = button(self, 114, 94, 140, 42, "", function()
+        self.profile = self.profile % #profiles + 1
+        show(self)
+    end)
+    local _, enabled_text = button(self, 240, 94, 100, 42, "", function()
+        self.enabled = not self.enabled
+        show(self)
+    end)
+    local _, overlay_text = button(self, 366, 94, 140, 42, "", function()
+        if self.vignette == nil then self.vignette = self.limits.vignette end
+        self.vignette = not self.vignette
+        show(self)
+    end)
+    local _, seed_text = button(self, 503, 94, 116, 42, "", function()
+        self.seed = self.seed % 996 + 1
+        show(self)
+    end)
+    self.quality, self.enabled_label, self.overlay_label, self.seed_label =
+        quality_text, enabled_text, overlay_text, seed_text
+    self.less, self.less_text = button(self, 64, 42, 40, 36, "-", function()
+        self.strength = math.max(0, self.strength - 0.1)
+        show(self)
+    end)
+    self.more, self.more_text = button(self, 111, 42, 40, 36, "+", function()
+        self.strength = math.min(1, self.strength + 0.1)
+        show(self)
+    end)
+    self.amount = label(144, 42, "", muted)
+    self.metrics = label(345, 42, "", muted)
+    show(self)
+    if sys.get_config_int("catalog.smoke", 0) == 1 then
+        self.smoke_elapsed, self.smoke_stage = 0, 0
+    end
+end
+
+local function draw_ring(self)
+    local n = self.limits.segments
+    local vertices = geometry.ring(self.vertices, n, 126, self.strength * 0.34, self.time * 2)
+    for i = 1, n do
+        local first, next_index = 2 * i - 1, 2 * (i % n) + 1
+        local x, y = vertices[first], vertices[first + 1]
+        local nx, ny = vertices[next_index], vertices[next_index + 1]
+        local dx, dy = nx - x, ny - y
+        local node = self.marks[i]
+        gui.set_enabled(node, true)
+        gui.set_color(node, foreground)
+        gui.set_position(node, vmath.vector3(center_x + (x + nx) / 2, center_y + (y + ny) / 2, 0))
+        gui.set_size(node, vmath.vector3(math.sqrt(dx * dx + dy * dy) + 1, 3, 0))
+        gui.set_rotation(node, vmath.vector3(0, 0, math.deg(math.atan2(dy, dx))))
+    end
+end
+
+local function draw_particles(self, dt)
+    local state = self.particle_state
+    self.burst_age = self.burst_age - dt
+    if self.burst_age <= 0 then
+        particles.burst(state, state.capacity, center_x, center_y, 40 + self.strength * 85, 1.4)
+        self.burst_age = 1.6
+    end
+    particles.update(state, dt)
+    for i = 1, state.capacity do
+        local node, p = self.marks[i], state.particles[i]
+        gui.set_enabled(node, i <= state.count)
+        if i <= state.count then
+            gui.set_position(node, vmath.vector3(p.x, p.y, 0))
+            gui.set_size(node, vmath.vector3(5, 5, 0))
+            gui.set_rotation(node, vmath.vector3())
+            gui.set_color(node, vmath.vector4(0.37, 0.91, 0.80, 1 - p.age / p.life))
+        end
+    end
+end
+
+function update(self, dt)
+    self.time = self.time + dt
+    local now = socket.gettime()
+    if self.last_frame then stats.push(self.stats, now - self.last_frame) end
+    self.last_frame = now
+    local mode = modes[self.selected]
+    if self.enabled then
+        if mode[4] == "shader" then
+            effects.update(self.shader, self.time, self.strength, self.limits.detail, self.seed)
+        elseif mode[1] == "geometry" then
+            draw_ring(self)
+        elseif mode[1] == "particles" then
+            draw_particles(self, dt)
+        elseif mode[1] == "animation" then
+            local wave = animation.pulse(self.time, 0.4 + 2 * self.strength)
+            gui.set_scale(self.pulse, vmath.vector3(1 + wave, 1 + wave, 1))
+            gui.set_rotation(self.pulse, vmath.vector3(0, 0, wave * 70))
+        end
+    end
+    self.metric_age = (self.metric_age or 0) + dt
+    if self.metric_age >= 0.5 then
+        local fps, p95, missed = stats.report(self.stats)
+        if fps then gui.set_text(self.metrics, string.format("%.0f FPS / p95 %.1f ms / +%d", fps, p95, missed)) end
+        self.metric_age = 0
+    end
+    if self.smoke_elapsed then
+        self.smoke_elapsed = self.smoke_elapsed + dt
+        if self.smoke_elapsed >= 0.12 then
+            self.smoke_stage = self.smoke_stage + 1
+            self.smoke_elapsed = 0
+            if self.smoke_stage <= #modes then
+                self.selected = self.smoke_stage
+                show(self)
+                print("VCORE_MODE " .. modes[self.selected][1])
+            else
+                self.smoke_elapsed = nil
+                print("VCORE_CATALOG_OK")
+            end
+        end
+    end
+end
+
+local function pick(self, x, y)
+    for _, item in ipairs(self.buttons) do
+        if gui.is_enabled(item.node) and gui.pick_node(item.node, x, y) then
+            item.callback()
+            return true
+        end
+    end
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("touch") and action.touch then
+        for _, touch in ipairs(action.touch) do
+            if touch.pressed and pick(self, touch.x, touch.y) then return true end
+        end
+    elseif action.pressed then
+        if action_id == hash("pick") then
+            return pick(self, action.x, action.y)
+        elseif action_id == hash("previous") or action_id == hash("next") then
+            local step = action_id == hash("previous") and -1 or 1
+            select_mode(self, (self.selected - 1 + step) % #modes + 1)
+            return true
+        end
+    end
+end

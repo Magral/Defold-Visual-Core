@@ -1,0 +1,21 @@
+# Аудит графических решений
+
+| Источник | Что пригодно к переиспользованию | Результат |
+| --- | --- | --- |
+| [Defold Visual Core, 80a978c](https://github.com/Magral/Defold-Visual-Core/tree/80a978c0a0f20991e84d5bd8810785f127276dbb) | Lua-растеризация поверхности, рельефа, звёзд и биомов, детерминированная палитра, портреты и композиция поселений | Подключены напрямую к каталогу. Алгоритмы и API сохранены. |
+| [EON, ada2cd6](https://github.com/Magral/EON/tree/ada2cd6332b21be8c0ce614e60d416534edb22dd) | Кэш растров по сиду и визуальным параметрам, повторное выделение через `gui.set_texture_data`, отдельное обновление маркеров миграции | Пригодны модели кэширования и разделение обновлений. Маркеры `sync_migration_particles` читают игровые потоки регионов, поэтому новая нейтральная система частиц принимает координаты и не зависит от схемы EON. |
+| [Microgen, defold-1.5.7](https://github.com/Magral/Microgen/tree/defold-1.5.7/prototypes/defold) | `main/run/ocean.lua` переиспользует узлы воды, `main/tissue_motion.lua` синхронизирует деформацию, `main/anatomy.fp` собирает органический силуэт | Переносима организация обновлений. Привязки к камере, пигментам и анатомии принадлежат игре. Корневой лицензии на перенос исходников релиза не найдено. |
+| [Ветка интеграции Microgen, b022c31](https://github.com/Magral/Defold-Visual-Core/tree/b022c3191274808380eafe86409ac88cea2a9db3) | Атласные вода и ткань, пружины, пул GUI и геометрия индикаторов | Ветка уже содержит профильные модули. Новые эффекты строят рисунок без атласа, частицы хранят состояние движения, генератор строит контур из вершин. Атласы и исходники ветки в каталог не перенесены. |
+
+## Внешние материалы
+
+| Источник | Лицензия и принятое решение |
+| --- | --- |
+| [Stylized Water Shader, Asset Portal](https://defold.com/assets/stylized_water_shader/) · [репозиторий](https://github.com/selimanac/defold-stylized-water-shader) | MIT по файлу LICENSE репозитория и карточке. Вода с пеной и бликами подходит для более сложной поверхности. Для дешёвого фона реализованы синусоидальные волны и пена без текстурных выборок. |
+| [Light and Shadows](https://defold.com/assets/lightandshadows/) · [Basic Lights 2D](https://defold.com/examples/render/basic_lights_2d/) | Asset Portal указывает MIT для Light and Shadows. Для динамических источников подходит официальный пример компонентов света. Для предпросмотра планеты достаточно аналитической нормали, диффузного освещения и ореола. |
+| [Defold Examples](https://github.com/defold/defold-examples/blob/master/LICENSE.txt) · [Post-processing](https://defold.com/examples/render/post_processing/) · [Meshes](https://defold.com/manuals/mesh/) | Файл LICENSE.txt перечисляет условия Defold Additional Materials для пяти проектов и CC0 для ресурсов Kenney. Изучено применение render target и полноэкранного прохода. Для виньетки хватает GUI-наложения без выделения буфера. API мешей подходит для потребителей геометрии, а каталог показывает контур на GUI. |
+| [webgl-noise](https://github.com/stegu/webgl-noise/blob/master/LICENSE) · [deffx](https://github.com/subsoap/deffx) | MIT для webgl-noise с сохранением уведомлений при переносе, CC0 1.0 по корневому LICENSE deffx. Simplex и набор эффектов deffx рассмотрены как альтернативы. Реализация ограничена интерполяцией значений на решётке и тремя октавами. |
+| [Inigo Quilez, fBm](https://iquilezles.org/articles/fbm/) · [Behind Elevated](https://iquilezles.org/articles/function2009/function2009.pdf) | Исследованы решёточный шум и многооктавная детализация для процедурного рельефа. Разрешение на перенос конкретных фрагментов не установлено. Использованы общие математические приёмы в собственной реализации. |
+| [Shadertoy](https://www.shadertoy.com/) · [Terms](https://www.shadertoy.com/terms) | Источник визуальных референсов. Условия и лицензии конкретных шейдеров не удалось надёжно подтвердить. Код и изображения из Shadertoy не включены. |
+
+Новые Lua-модули, GLSL и GUI-ресурсы написаны для библиотеки. Демо использует встроенный шрифт Defold. Сторонние файлы, нативные расширения и изменения движка для сборки каталога не требуются.

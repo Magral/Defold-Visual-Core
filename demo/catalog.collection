@@ -1,0 +1,5 @@
+name: "catalog"
+embedded_instances {
+  id: "catalog"
+  data: "components { id: \"gui\" component: \"/demo/catalog.gui\" }"
+}

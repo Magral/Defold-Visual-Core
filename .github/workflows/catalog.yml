@@ -1,0 +1,62 @@
+name: Visual Core catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lua:
+    name: Lua 5.1 and CPU benchmark
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - run: |
+          find visual_core demo tests -type f \( -name '*.lua' -o -name '*.gui_script' \) -print0 | xargs -0 -r -n1 luac5.1 -p
+          lua5.1 tests/run.lua
+          lua5.1 tests/benchmark.lua
+
+  platforms:
+    name: Defold 1.14.1 / ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [wasm-web, arm64-android]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download and verify Bob
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bob.jar" https://github.com/defold/defold/releases/download/1.14.1/bob.jar
+          java -jar "$RUNNER_TEMP/bob.jar" --version | grep 'version: 1\.14\.1 '
+      - name: Build catalog
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          if [[ "$PLATFORM" == wasm-web ]]; then
+            args=(--settings tests/catalog-smoke.settings)
+          else
+            args=(--bundle-format apk)
+          fi
+          java -jar "$RUNNER_TEMP/bob.jar" --platform "$PLATFORM" --architectures "$PLATFORM" \
+            --variant debug --archive --bundle-output "$RUNNER_TEMP/catalog" "${args[@]}" build bundle
+      - name: Launch WASM and exercise catalog in Chromium
+        if: matrix.platform == 'wasm-web'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/visual-tests" --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/visual-tests/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/wasm-smoke.cjs \
+            "$RUNNER_TEMP/catalog/DefoldVisualCore"
+      - name: Validate the APK and ARM64 ELF
+        if: matrix.platform == 'arm64-android'
+        run: python3 tests/check_apk.py "$RUNNER_TEMP/catalog"

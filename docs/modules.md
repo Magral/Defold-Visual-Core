@@ -1,6 +1,6 @@
 # Подключение модулей
 
-В проекте Defold добавьте ZIP-архив закреплённой ревизии в **Project → Dependencies** и выполните **Project → Fetch Libraries**. Корневой `game.project` экспортирует только `visual_core/`. Для выборочного копирования достаточно забрать нужные файлы в каталог `visual_core/` проекта. В обоих случаях планетарный генератор подключается через `require "visual_core.planet_map"`. Модули независимы друг от друга и используют стандартную библиотеку Lua. Репозиторий приватный, поэтому загрузка архива требует доступа к нему. Скрипт интеграции EON размещает модули в `scripts/` для совместимости с существующими точками входа.
+В проекте Defold добавьте ZIP-архив закреплённой ревизии в **Project → Dependencies** и выполните **Project → Fetch Libraries**. Корневой `game.project` экспортирует только `visual_core/`. Для выборочного копирования достаточно забрать нужные файлы в каталог `visual_core/` проекта. В обоих случаях планетарный генератор подключается через `require "visual_core.planet_map"`. Растровые модули используют стандартную библиотеку Lua, а материалы работают в GUI Defold. Репозиторий приватный, поэтому загрузка архива требует доступа к нему. Скрипт интеграции EON размещает модули в `scripts/` для совместимости с существующими точками входа.
 
 ## Поверхность планеты и космос
 
@@ -23,3 +23,81 @@
 ## Вывод в Defold
 
 Генераторы возвращают строки байтов в формате RGBA. Прозрачные края рассчитаны для смешивания с предумноженной альфой. Для нового результата используйте `gui.new_texture`; для обновления уже выделенной текстуры используйте `gui.set_texture_data`. Интеграция EON показывает кэширование текстур по сиду и данным, влияющим на изображение.
+
+```lua
+local planet = require "visual_core.planet_map"
+local identity = require "visual_core.procedural_identity"
+local portrait = require "visual_core.species_portrait"
+local settlement = require "visual_core.settlement_art"
+
+local region = { id = 1, biome = "forest", elevation = 0.65 }
+local palette = identity.palette(42, { temperature = 0.59, moisture = 0.65 })
+local color = palette.biome_colors.forest
+local surface = planet.rasterize({ region }, { color }, 42, 192, 128,
+    palette.biome_colors.ocean, true, { columns = 1, rows = 1 })
+local species = portrait.rasterize({ id = 1, role = "predator", traits = { defense = 0.65 } }, 42)
+local city = settlement.rasterize(42, region, 2, { x = color.r, y = color.g, z = color.b }, 5)
+local landscape = settlement.in_landscape(planet.landscape(region, color, 42),
+    planet.REGION_WIDTH, planet.REGION_HEIGHT, city, false)
+gui.new_texture("surface", 192, 128, "rgba", surface, true)
+```
+
+## Процедурные GUI-материалы
+
+Зарегистрируйте нужный `.material` из `/visual_core/materials/` в разделе **Materials** GUI-сцены. В примере имя регистрации совпадает с именем файла. Для узла используйте Box с квадратом UV от 0 до 1. Каталог назначает белую текстуру 1×1 через `gui.new_texture`. Материалы используют стандартный GUI-проход и общий `effect.vp`. Вызов `apply` назначает материал и записывает параметры. Для последующих кадров вызывайте `update` в GUI-скрипте без повторного назначения материала.
+
+| Материал | Эффект | Параметр `strength` |
+| --- | --- | --- |
+| `noise.material` | Интерполированный решёточный шум, до трёх октав | Пространственная частота |
+| `water.material` | Анимированная поверхность с полосами пены | Интенсивность пены |
+| `tissue.material` | Полупрозрачный процедурный силуэт с ядром и мембраной | Сила деформации |
+| `atmosphere.material` | Освещённый диск, дымка и шумовая детализация | Непрозрачность атмосферного ореола |
+| `vignette.material` | Локальное затемнение краёв поверх готового изображения | Интенсивность затемнения |
+
+Время измеряется в секундах, `strength` ограничен диапазоном 0–1. Передавайте уровень детализации 1–3 и числовой сид. Виньетка использует только интенсивность. Отрисуйте её поверх нужной области отдельным слоем. Шум и вода непрозрачны. Ткань, атмосфера и виньетка возвращают предумноженную альфу для обычного GUI-смешивания. У материала нет чтения соседних пикселей или render target.
+
+```lua
+local effects = require "visual_core.effects"
+local profile = require("visual_core.quality").profile("low", { vignette = true })
+
+-- В init, после назначения текстуры узлам.
+gui.set_enabled(water_node, profile.water)
+effects.apply(water_node, "water", 0, 0.65, profile.detail, 42)
+gui.set_enabled(vignette_node, profile.vignette)
+effects.apply(vignette_node, "vignette", 0, 0.7, profile.detail, 42)
+
+-- В update, только пока эффект включён.
+if profile.water then effects.update(water_node, elapsed, 0.65, profile.detail, 42) end
+```
+
+## Анимация, геометрия и частицы
+
+`animation.pulse(time, period, phase)` возвращает плавное периодическое значение 0–1. Время и период заданы в секундах, фаза измеряется в циклах. `geometry.ring` заполняет переданный массив парами координат в локальных единицах. Последнюю вершину соединяйте с первой. Амплитуда задаётся долей радиуса, фаза в радианах. Выход можно передать собственному построителю меша или отрисовать отрезками как в каталоге.
+
+`particles.new(seed, capacity)` заранее выделяет пул. `burst` возвращает число добавленных элементов. После `update` занятые элементы находятся в `state.particles[1..state.count]`. При удалении частицы порядок слотов может меняться. При выключении эффекта вызывающий код скрывает узлы и прекращает обновление. Для бюджета 0 пул ничего не выделяет.
+
+```lua
+local animation = require "visual_core.animation"
+local geometry = require "visual_core.geometry"
+local particles = require "visual_core.particles"
+local limits = require("visual_core.quality").profile("medium", { tissue = false })
+local vertices = {}
+local pool = particles.new(42, limits.particles)
+particles.burst(pool, 12, 200, 120, 55, 1.4)
+
+-- В update.
+local scale = 1 + 0.2 * animation.pulse(elapsed, 2)
+if limits.geometry then geometry.ring(vertices, limits.segments, 24 * scale, 0.3, elapsed) end
+particles.update(pool, dt)
+```
+
+## Профили и статистика кадра
+
+`quality.profile` возвращает новый набор бюджета. Поля `noise`, `water`, `tissue`, `atmosphere`, `vignette` и `geometry` переопределяются независимо логическими значениями. `particles = false` обнуляет бюджет частиц. Примените эти поля при создании, обновлении и отрисовке.
+
+```lua
+local frame_stats = require "visual_core.frame_stats"
+local frames = frame_stats.new(180)
+frame_stats.push(frames, measured_frame_seconds)
+local fps, p95_ms, missed_60hz = frame_stats.report(frames)
+```
