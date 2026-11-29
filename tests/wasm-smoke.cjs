@@ -60,7 +60,7 @@ async function main() {
             timeout: 5000,
         });
         selected.catch(() => {});
-        await canvas.click({ position: { x: bounds.width * 0.80, y: bounds.height * 0.147 } });
+        await canvas.click({ position: { x: bounds.width * 0.80, y: bounds.height * 0.147 }, delay: 180 });
         await selected;
         const after = await canvas.screenshot();
         const next = page.waitForEvent('console', {
@@ -68,7 +68,7 @@ async function main() {
             timeout: 5000,
         });
         next.catch(() => {});
-        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight', { delay: 180 });
         await next;
         const water = await canvas.screenshot();
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
