@@ -1,0 +1,55 @@
+name: Organic visuals
+
+on:
+  push:
+    branches: [main, integration/microgen-visual-core]
+    paths: ['visual_core/**', 'examples/organic/**', 'tests/organic.lua', '.github/workflows/organic.yml']
+  pull_request:
+    branches: [main]
+    paths: ['visual_core/**', 'examples/organic/**', 'tests/organic.lua', '.github/workflows/organic.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  organic:
+    name: Lua 5.1, Linux runtime and Defold 1.14.1 Android ARM64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Lua 5.1 and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 xvfb xauth libgl1-mesa-dri libglu1-mesa libopenal1
+      - name: Check syntax and run Lua tests
+        run: |
+          find visual_core -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
+          lua5.1 tests/organic.lua
+      - name: Prepare standalone example and download Bob
+        run: |
+          cp -R examples/organic "$RUNNER_TEMP/organic"
+          cp -R visual_core "$RUNNER_TEMP/organic/"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bob.jar" https://github.com/defold/defold/releases/download/1.14.1/bob.jar
+      - name: Build Android ARM64 archive
+        run: |
+          cd "$RUNNER_TEMP/organic"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform arm64-android --architectures arm64-android             --archive --output build/android build
+      - name: Run the materials in the Defold engine at two aspect ratios
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/organic"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform x86_64-linux --variant debug --archive             --output build/linux --bundle-output "$RUNNER_TEMP/organic-linux" build bundle
+          app="$(find "$RUNNER_TEMP/organic-linux" -name '*.x86_64' -type f -print -quit)"
+          cd "$(dirname "$app")"
+          for dimensions in 960:540 1200:540; do
+            log="$RUNNER_TEMP/organic-${dimensions/:/-}.log"
+            ALSOFT_DRIVERS=null timeout 30s xvfb-run -a "$app" --graphics-adapter=opengl               --config=organic.smoke=1 --config=display.window_width="${dimensions%:*}"               --config=display.window_height="${dimensions#*:}" 2>&1 | tee "$log"
+            grep -Fq 'ORGANIC RUNTIME OK' "$log"
+            if grep -Eq 'ERROR:(SCRIPT|GAMESYS|RENDER|GRAPHICS)|FATAL' "$log"; then exit 1; fi
+          done

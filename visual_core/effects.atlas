@@ -1,0 +1,19 @@
+images { image: "/visual_core/art/effects/arc.png" }
+images { image: "/visual_core/art/effects/beam.png" }
+images { image: "/visual_core/art/effects/bolt_0.png" }
+images { image: "/visual_core/art/effects/bolt_1.png" }
+images { image: "/visual_core/art/effects/bolt_2.png" }
+images { image: "/visual_core/art/effects/corona.png" }
+images { image: "/visual_core/art/effects/membrane.png" }
+images { image: "/visual_core/art/effects/plume.png" }
+images { image: "/visual_core/art/effects/projectile.png" }
+images { image: "/visual_core/art/effects/ring.png" }
+images { image: "/visual_core/art/effects/shard_0.png" }
+images { image: "/visual_core/art/effects/shard_1.png" }
+images { image: "/visual_core/art/effects/shard_2.png" }
+images { image: "/visual_core/art/effects/thread_0.png" }
+images { image: "/visual_core/art/effects/thread_1.png" }
+images { image: "/visual_core/art/effects/thread_2.png" }
+margin: 2
+extrude_borders: 2
+inner_padding: 2

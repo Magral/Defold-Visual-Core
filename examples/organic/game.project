@@ -1,0 +1,17 @@
+[project]
+title = Organic Visuals
+
+[bootstrap]
+main_collection = /main/example.collectionc
+
+[display]
+width = 960
+height = 540
+vsync = 1
+
+[engine]
+max_fps = 60
+
+[android]
+package = org.magral.visualcore.organic
+minimum_sdk_version = 26

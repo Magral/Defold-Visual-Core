@@ -1,0 +1,7 @@
+script: "/main/example.gui_script"
+textures { name: "water" texture: "/visual_core/liquid.atlas" }
+textures { name: "body" texture: "/visual_core/water_details.atlas" }
+textures { name: "effects" texture: "/visual_core/effects.atlas" }
+materials { name: "liquid" material: "/visual_core/liquid.material" }
+materials { name: "tissue" material: "/visual_core/tissue.material" }
+material: "/builtins/materials/gui.material"

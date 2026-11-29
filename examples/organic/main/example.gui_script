@@ -1,0 +1,59 @@
+local Tissue = require "visual_core.tissue_motion"
+local Jelly = require "visual_core.jelly_motion"
+local Geometry = require "visual_core.effect_geometry"
+local Layout = require "visual_core.screen_layout"
+local Pool = require "visual_core.gui_pool"
+
+local function sprite(atlas, frame, x, y, width, height)
+    local node = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(width, height, 0))
+    if atlas then
+        gui.set_texture(node, atlas)
+        gui.play_flipbook(node, frame)
+    end
+    return node
+end
+
+function init(self)
+    self.time = 0
+    self.water = sprite("water", "liquid_flow", 480, 270, 960, 540)
+    gui.set_material(self.water, "liquid")
+
+    local body = sprite("body", "water_far_body", 480, 270, 220 * Tissue.OVERSCAN, 220 * Tissue.OVERSCAN)
+    local regions = Tissue.load_atlas("/visual_core/water_details.a.texturesetc")
+    self.body = assert(Tissue.attach(regions, body, "water_far_body"))
+    self.spring = Jelly.new(0)
+    self.spring.phase, self.spring.wound_phase = .4, 1.2
+
+    self.effects = Pool.new(function()
+        return sprite("effects", "beam", 0, 0, 100, 12)
+    end)
+end
+
+function update(self, dt)
+    self.time = self.time + dt
+    local time = self.time
+    gui.set(self.water, "fluid_view", vmath.vector4(0, 0, 960, 540))
+    gui.set(self.water, "fluid_stage", vmath.vector4(time, 0, 480, 0))
+    self.spring:step(dt, 45 * math.sin(time), 25 * math.cos(time))
+    Tissue.update(self.body, self.spring, time, 0, 1, 1, 1, 0, .4, .8, "#32befe",
+        .65, .1, 1, 0, .1, false)
+    local x, y = Tissue.deform_point(self.body, .6, 0)
+    assert(x == x and y == y)
+
+    local ww, wh = window.get_size()
+    local left, right = Layout.safe_bounds(ww, wh, 960, 540, window.get_safe_area(), 30, 24)
+    local cx, cy, length, angle = Geometry.segment(left, 100, right, 140)
+    if length then
+        local beam = Pool.take(self.effects).node
+        gui.set_position(beam, vmath.vector3(cx, cy, 0))
+        gui.set_size(beam, vmath.vector3(length / .85, 12, 0))
+        gui.set_rotation(beam, vmath.quat_rotation_z(angle))
+        gui.set_color(beam, vmath.vector4(1, .8, .3, .45 + .35 * math.sin(time * 4)))
+    end
+    Pool.finish(self.effects)
+
+    if sys.get_config_int("organic.smoke", 0) == 1 and time >= .35 then
+        print("ORGANIC RUNTIME OK")
+        msg.post("@system:", "exit", {code = 0})
+    end
+end

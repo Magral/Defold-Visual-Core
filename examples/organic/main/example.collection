@@ -1,0 +1,5 @@
+name: "organic"
+embedded_instances {
+  id: "screen"
+  data: "components { id: \"example\" component: \"/main/example.gui\" }"
+}
