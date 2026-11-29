@@ -739,14 +739,25 @@ local function draw_map(self, g)
     end
 end
 
-local function draw_region_landscape(self, region, x, y, width, height)
+local function draw_region_landscape(self, region, x, y, width, height, settlement, society)
     local seed = self.world.meta.seed
     local color = self.biome_colors[region.biome] or self.biome_colors.ocean
     local key = table.concat({ seed, region.id, region.biome }, ":")
+    local era, districts
+    if settlement then
+        era = society and society.technology and society.technology.era or 0
+        districts = math.min(7, 3 + math.floor(math.sqrt(settlement.population) * 0.18))
+        key = key .. ":settlement:" .. era .. ":" .. districts
+    end
     local name = "eon_selected_biome"
     local texture_width, texture_height = PlanetMap.REGION_WIDTH, PlanetMap.REGION_HEIGHT
     if self.landscape_key ~= key then
         local pixels = PlanetMap.landscape(region, { r = color.x, g = color.y, b = color.z }, seed)
+        if settlement then
+            local sprite = SettlementArt.rasterize(seed, region, era, COLORS.accent, districts)
+            pixels = SettlementArt.in_landscape(pixels, texture_width, texture_height, sprite,
+                region.biome == "ocean" or region.biome == "wetland")
+        end
         local ready
         if self.landscape_key then
             ready = gui.set_texture_data(name, texture_width, texture_height, "rgba", pixels, true)
@@ -1148,11 +1159,7 @@ local function draw_civilization_panel(self,g)
         if height >= 45 then
             local y = bottom + height * .5
             local width = g.side_width * .86
-            draw_region_landscape(self, preview_region, x, y, width, height)
-            draw_city(self, {
-                index = preview_settlement.region_id, region = preview_region,
-                population = preview_settlement.population
-            }, 9, x, y + 5, height * .90, living[1], COLORS.accent, 1)
+            draw_region_landscape(self, preview_region, x, y, width, height, preview_settlement, living[1])
             add_box(self, x, bottom + 9, width, 18, COLORS.panel_alt)
             add_text(self, x, bottom + 9, "ПОСЕЛЕНИЕ · РЕГИОН " .. preview_settlement.region_id ..
                 " · ЖИТЕЛЕЙ " .. integer(preview_settlement.population), .38, COLORS.text)
@@ -1381,9 +1388,7 @@ local function draw_technology_panel(self,g)
         local region = self.world.planet.map.regions[largest_settlement.region_id]
         if region then
             self.biome_colors = vector_palette(ProceduralIdentity.planet(self.world).biome_colors)
-            draw_region_landscape(self, region, x_left, chart_y - 8, chart_w - 14, 108)
-            draw_city(self, { index = largest_settlement.region_id, region = region,
-                population = largest_settlement.population }, 9, x_left, chart_y, 99, v, COLORS.accent, 1)
+            draw_region_landscape(self, region, x_left, chart_y - 8, chart_w - 14, 108, largest_settlement, v)
             local biome = EON.Biomes[region.biome]
             add_box(self, x_left, chart_y - 57, chart_w - 14, 22, COLORS.panel)
             add_text(self, x_left, chart_y - 57,
