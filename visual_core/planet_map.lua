@@ -12,14 +12,22 @@ local function noise_sample(ix, iy, salt)
     return ((hash * (hash + 7919)) % 65521) / 65521
 end
 
-local function smooth_noise(x, y, salt)
+local function smooth_noise(x, y, salt, with_slope)
     local gx, gy = math.floor(x / 8), math.floor(y / 8)
     local tx, ty = (x / 8) - gx, (y / 8) - gy
+    local raw_x, raw_y = tx, ty
     tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
 
-    local a = noise_sample(gx, gy, salt) * (1 - tx) + noise_sample(gx + 1, gy, salt) * tx
-    local b = noise_sample(gx, gy + 1, salt) * (1 - tx) + noise_sample(gx + 1, gy + 1, salt) * tx
-    return a * (1 - ty) + b * ty
+    local nw, ne = noise_sample(gx, gy, salt), noise_sample(gx + 1, gy, salt)
+    local sw, se = noise_sample(gx, gy + 1, salt), noise_sample(gx + 1, gy + 1, salt)
+    local a = nw * (1 - tx) + ne * tx
+    local b = sw * (1 - tx) + se * tx
+    local value = a * (1 - ty) + b * ty
+    if not with_slope then return value end
+
+    local dx = ((ne - nw) * (1 - ty) + (se - sw) * ty) * raw_x * (1 - raw_x)
+    local dy = (b - a) * raw_y * (1 - raw_y)
+    return value, dx - dy
 end
 
 local function byte(value)
@@ -89,7 +97,7 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
                 -- Share a few deterministic noise fields across relief, water and cloud detail.
                 -- Recomputing many independent fields for every pixel stalled mobile rendering.
                 local terrain = smooth_noise(detail_x * 0.24 + 131, detail_y * 0.24 - 47, terrain_salt)
-                local detail = smooth_noise(detail_x * 0.88 + 89, detail_y * 0.88 + 173, detail_salt)
+                local detail, slope = smooth_noise(detail_x * 0.88 + 89, detail_y * 0.88 + 173, detail_salt, biome_layer)
                 local cloud = biome_layer and smooth_noise(detail_x * 0.24 + detail_y * 0.13 + 41,
                     detail_y * 0.58 - 17, cloud_salt) or 0
                 local broad_coast = (smooth_noise(detail_x * 0.52, detail_y * 0.52, coast_salt) - 0.5) * 0.30
@@ -117,8 +125,10 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
                         local ridge = 1 - math.abs(detail * 2 - 1)
                         local upland = clamp((elevation - 0.48 + (terrain - 0.5) * 0.17) * 2.4, 0, 1)
                         local peaks = clamp((ridge - 0.62) * 2.6, 0, 1) * upland
-                        local relief = 0.66 + terrain * 0.36 + (detail - 0.5) * (0.32 + upland * 0.85) + fine * 0.26
-                        local mountain = clamp(upland * 0.27 + peaks * 0.36, 0, 0.65)
+                        -- Shade the slope of the same noise field used to place the ridges.
+                        local relief = clamp(0.76 + terrain * 0.29 + (detail - 0.5) * 0.22 +
+                            fine * 0.26 + slope * (0.55 + upland * 1.65), 0.48, 1.32)
+                        local mountain = clamp(upland * 0.21 + peaks * 0.46, 0, 0.65)
                         local frost = clamp((0.38 - temperature + peaks * 0.24) * 3.3, 0, 0.68)
                         red = (red * relief * (1 - mountain) + 0.61 * mountain) * (1 - frost) + 0.75 * frost
                         green = (green * relief * (1 - mountain) + 0.59 * mountain) * (1 - frost) + 0.87 * frost
