@@ -1,0 +1,5 @@
+[project]
+title = Defold Visual Core
+
+[library]
+include_dirs = visual_core
