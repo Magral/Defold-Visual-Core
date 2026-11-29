@@ -7,22 +7,6 @@ local function clamp(value, low, high)
     return math.max(low, math.min(high, value))
 end
 
-local function wrap_x(value)
-    return ((value - 1) % 16) + 1
-end
-
-local function region_at(regions, x, y)
-    x = wrap_x(x)
-    y = clamp(y, 1, 8)
-    return regions[(y - 1) * 16 + x]
-end
-
-local function color_at(colors, x, y)
-    x = wrap_x(x)
-    y = clamp(y, 1, 8)
-    return colors[(y - 1) * 16 + x]
-end
-
 local function noise_sample(ix, iy, salt)
     local hash = (ix * 374761 + iy * 668265 + salt) % 65521
     return ((hash * (hash + 7919)) % 65521) / 65521
@@ -49,8 +33,12 @@ local function bilerp(a, b, c, d, tx, ty, key, fallback)
 end
 
 -- Colors use normalized r/g/b fields. Rows in the source map are indexed from north to south.
-function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_layer)
+function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_layer, grid)
     width, height = width or M.WIDTH, height or M.HEIGHT
+    local columns, rows = 16, 8
+    if grid then
+        columns, rows = grid.columns, grid.rows
+    end
     seed = math.floor(math.abs(tonumber(seed) or 1)) % 65521
     local terrain_salt = (seed + 2609) * 144269
     local detail_salt = (seed + 4099) * 144269
@@ -65,9 +53,11 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
         local ny = (v - 0.5) * 2
         local detail_y = v * 112
         local row_scale = math.sqrt(1 - ny * ny)
-        local map_y = 8.5 - v * 8
+        local map_y = rows + 0.5 - v * rows
         local y0 = math.floor(map_y)
         local ty = map_y - y0
+        local north = (clamp(y0, 1, rows) - 1) * columns
+        local south = (clamp(y0 + 1, 1, rows) - 1) * columns
         for px = 0, width - 1 do
             local u = (px + 0.5) / width
             local nx = (u - 0.5) * 2
@@ -79,13 +69,13 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
                 pixels[output] = string.char(0, 0, 0, 0)
             else
                 -- Match the row-dependent longitude of the interactive map markers.
-                local map_x = 8.5 + nx * 8 / row_scale
+                local map_x = (columns + 1) * 0.5 + nx * columns * 0.5 / row_scale
                 local x0 = math.floor(map_x)
                 local tx = map_x - x0
-                local r00, r10 = region_at(regions, x0, y0), region_at(regions, x0 + 1, y0)
-                local r01, r11 = region_at(regions, x0, y0 + 1), region_at(regions, x0 + 1, y0 + 1)
-                local c00, c10 = color_at(colors, x0, y0), color_at(colors, x0 + 1, y0)
-                local c01, c11 = color_at(colors, x0, y0 + 1), color_at(colors, x0 + 1, y0 + 1)
+                local west, east = (x0 - 1) % columns + 1, x0 % columns + 1
+                local nw, ne, sw, se = north + west, north + east, south + west, south + east
+                local r00, r10, r01, r11 = regions[nw], regions[ne], regions[sw], regions[se]
+                local c00, c10, c01, c11 = colors[nw], colors[ne], colors[sw], colors[se]
                 local red = bilerp(c00, c10, c01, c11, tx, ty, "r")
                 local green = bilerp(c00, c10, c01, c11, tx, ty, "g")
                 local blue = bilerp(c00, c10, c01, c11, tx, ty, "b")
