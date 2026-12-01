@@ -32,6 +32,7 @@ jobs:
           lua5.1 tests/light_mask.lua
           lua5.1 tests/texture_atlas.lua
           lua5.1 tests/palette_map.lua
+          lua5.1 tests/isometric.lua
           lua5.1 tests/weather.lua
           lua5.1 tests/atmosphere_texture.lua
           lua5.1 tests/vegetation_motion.lua
