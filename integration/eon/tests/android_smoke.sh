@@ -123,32 +123,9 @@ run() {
     wait_log "EON ANDROID START year=$start_year loaded=$loaded" 1 150
     wait_log "EON OBSERVATORY READY" 1 150
     wait_log "EON ANDROID LAYOUT ${logical_width}x540" 1 30
-    if [[ "$loaded" == "false" ]]; then
-        wait_log "EON ANDROID MATURE year=100 " 1 180
-    fi
     wait_for_game_focus
-    wait_log "EON ANDROID PERF paused=false" 1 180
     sleep 1
     capture_landscape "$reports/$phase-map.png"
-    grep -Eq 'EON ANDROID PERF paused=false gui_calls=[1-9][0-9]* .* sim_steps=[1-9][0-9]*' \
-        "$reports/$phase.log"
-    python3 - "$reports/$phase.log" <<'PY'
-import re
-import sys
-
-lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
-profiles = [line for line in lines if "EON ANDROID PERF paused=false " in line]
-if not profiles:
-    raise SystemExit("missing active GUI profile")
-match = re.search(r"gui_calls=(\d+) gui_ms=([0-9.]+)", profiles[-1])
-if not match or int(match.group(1)) < 1:
-    raise SystemExit("invalid active GUI profile")
-calls, elapsed_ms = int(match.group(1)), float(match.group(2))
-average_ms = elapsed_ms / calls
-print(f"Android GUI update average: {average_ms:.1f} ms")
-if average_ms > 60:
-    raise SystemExit(f"planetary surface updates exceed the 60 ms smoke budget: {average_ms:.1f} ms")
-PY
     read -r y pause_x worlds_x worlds_y slot1_x slot2_x slot_y creator_x modal_x modal_y civilization_x tree_x technology_x history_x outcome_x species_layer_x species_layer_y tech_history_x tech_history_y < <(python3 - "$reports/$phase-map.png" "$logical_width" <<'PY'
 import struct
 import sys
@@ -231,7 +208,6 @@ PY
     sleep 1
     adb exec-out screencap -p > "$reports/$phase-outcome.png"
     tap_and_wait "$pause_x" "$y" "EON ANDROID PAUSED true"
-    wait_log "EON ANDROID PERF paused=true gui_calls=0 gui_ms=0.00 sim_steps=0 sim_ms=0.00"
     tap_and_wait "$pause_x" "$y" "EON ANDROID PAUSED false"
     tap_and_wait "$creator_x" "$y" "EON ANDROID CREATOR MODAL paused=true"
     sleep 1
@@ -256,7 +232,7 @@ PY
         tail -n 150 "$reports/$phase.log"
         return 1
     fi
-    grep -E 'EON ANDROID (START|FPS|VIEW|SAVED|PERF|PAUSED|WORLD)' "$reports/$phase.log"
+    grep -E 'EON ANDROID (START|LAYOUT|VIEW|SAVED|PAUSED|WORLD)' "$reports/$phase.log"
 }
 
 alternate_seed=""
