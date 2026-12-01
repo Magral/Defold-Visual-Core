@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap', 'isometric_grid']);
+            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'shadow', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap', 'isometric_grid']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);
@@ -79,21 +79,28 @@ async function main() {
         pageThree.catch(()=>{});
         await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await pageThree;
+        const lightMaskPreview = await canvas.screenshot();
+        const shadowSelected=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED shadow'),timeout:5000});
+        shadowSelected.catch(()=>{});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-513)/640},delay:180});
+        await shadowSelected;
+        const shadowPreview = await canvas.screenshot();
+        assert(!shadowPreview.equals(lightMaskPreview), 'Shadow generator should produce its own preview');
         const aquatic=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED aquatic'),timeout:5000});
         aquatic.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-163)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await aquatic;
         const aurora=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED aurora'),timeout:5000});
         aurora.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-513)/640},delay:180});
         await aurora;
         const field=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED vegetation_field'),timeout:5000});
         field.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-513)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-478)/640},delay:180});
         await field;
         const palette=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED palette_swap'),timeout:5000});
         palette.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-478)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-443)/640},delay:180});
         await palette;
         const palettePreview=await canvas.screenshot();
         assert(!palettePreview.equals(after), 'Palette remapping should produce a distinct sprite preview');
@@ -104,7 +111,7 @@ async function main() {
             'Changing the palette variant should recolor the sprite');
         const isometric=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED isometric_grid'),timeout:5000});
         isometric.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-443)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-408)/640},delay:180});
         await isometric;
         const isometricPreview=await canvas.screenshot();
         assert(!isometricPreview.equals(paletteVariantPreview),
