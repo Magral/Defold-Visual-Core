@@ -47,10 +47,10 @@ async function main() {
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds, 'Defold canvas was not created');
-        await page.mouse.move(bounds.x + 160, bounds.y + 330);
+        await page.mouse.move(bounds.x + 320, bounds.y + 320);
         await page.waitForTimeout(150);
         const first = await canvas.screenshot();
-        await page.mouse.move(bounds.x + 560, bounds.y + 420);
+        await page.mouse.move(bounds.x + 420, bounds.y + 420);
         await page.waitForTimeout(250);
         const second = await canvas.screenshot();
         assert(!first.equals(second), 'Moving the point light should change the rendered sprites');
