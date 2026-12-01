@@ -17,6 +17,7 @@
 ## Эффекты и освещение
 
 - [light_mask.lua](../visual_core/light_mask.lua) создаёт радиальные, конические и кольцевые маски света.
+- [shadow.lua](../visual_core/shadow.lua) создаёт мягкие контактные и высотные тени с проекцией от направления света.
 - [procedural_outline.lua](../visual_core/procedural_outline.lua) строит контур и мягкое свечение по альфа-маске спрайта.
 - [weather.lua](../visual_core/weather.lua) и [vegetation_motion.lua](../visual_core/vegetation_motion.lua) обеспечивают детерминированное движение частиц погоды и сегментной растительности.
 - [effects.lua](../visual_core/effects.lua) задаёт единый интерфейс применения и обновления GUI-материалов.
@@ -221,3 +222,8 @@ local screen_x, screen_y = iso.project(tile_x, tile_y, 64, 32, origin_x, origin_
 local tile_x, tile_y = iso.unproject(screen_x, screen_y, 64, 32, origin_x, origin_y, height)
 local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground anchors
 ```
+
+
+## Контактные и высотные тени
+
+`shadow.generate(width, height, options)` возвращает premultiplied RGBA-маску. `height = 0` создаёт контактную тень; положительная высота смещает и расширяет её в сторону, противоположную свету. Настраиваются точка опоры, радиусы, мягкость края, цвет и затухание. [Параметры и пример](shadows.md).

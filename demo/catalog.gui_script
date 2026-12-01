@@ -36,6 +36,7 @@ local modes = {
     { "flora", "Procedural flora and fungi", "Variation", "raster" },
     { "crystal", "Crystal formations", "Variation", "raster" },
     { "light_mask", "Radial and cone light masks", "Shape", "raster" },
+    { "shadow", "Soft contact and cast shadows", "Height", "raster" },
     { "membrane", "Translucent organic membrane", "Tension", "shader" },
     { "bioluminescence", "Bioluminescent organism", "Glow", "shader" },
     { "texture_atlas", "Packed procedural sprite atlas", "Seed", "raster" },

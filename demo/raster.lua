@@ -4,6 +4,7 @@ local outline = require "visual_core.procedural_outline"
 local nature = require "visual_core.procedural_nature"
 local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
+local shadow = require "visual_core.shadow"
 local texture_atlas = require "visual_core.texture_atlas"
 local palette_map = require "visual_core.palette_map"
 local isometric = require "visual_core.isometric"
@@ -120,6 +121,67 @@ function M.render(mode, seed, strength)
         return light_mask.generate(128,128,{kind=kind,direction=0.3,angle=math.pi*0.72,
             radius=0.48,ring_radius=0.68,thickness=0.18,
             color={r=0.28,g=0.78,b=1.0}}),128,128
+    elseif mode == "shadow" then
+        local width, height = 160, 128
+        local pixels = {}
+        for y = 0, height - 1 do
+            for x = 0, width - 1 do
+                local tone = (math.floor(x / 8) * 3 + math.floor(y / 8) * 5 + seed) % 9
+                pixels[y * width + x + 1] = string.char(27 + tone, 52 + tone * 2, 38 + tone, 255)
+            end
+        end
+        local function composite(source)
+            for index = 1, width * height do
+                local offset = (index - 1) * 4 + 1
+                local sr, sg, sb, sa = source:byte(offset, offset + 3)
+                if sa > 0 then
+                    local dr, dg, db, da = pixels[index]:byte(1, 4)
+                    local inverse = 1 - sa / 255
+                    pixels[index] = string.char(
+                        math.min(255, math.floor(sr + dr * inverse + 0.5)),
+                        math.min(255, math.floor(sg + dg * inverse + 0.5)),
+                        math.min(255, math.floor(sb + db * inverse + 0.5)),
+                        math.min(255, math.floor(sa + da * inverse + 0.5)))
+                end
+            end
+        end
+        local function blit(source, sw, sh, ox, oy)
+            for y = 0, sh - 1 do
+                for x = 0, sw - 1 do
+                    local source_index = (y * sw + x) * 4 + 1
+                    local dx, dy = ox + x, oy + y
+                    if dx >= 0 and dx < width and dy >= 0 and dy < height
+                        and source:byte(source_index + 3) > 0 then
+                        composite_pixel = source:sub(source_index, source_index + 3)
+                        local sr, sg, sb, sa = composite_pixel:byte(1, 4)
+                        local index = dy * width + dx + 1
+                        local dr, dg, db, da = pixels[index]:byte(1, 4)
+                        local inverse = 1 - sa / 255
+                        pixels[index] = string.char(
+                            math.min(255, math.floor(sr + dr * inverse + 0.5)),
+                            math.min(255, math.floor(sg + dg * inverse + 0.5)),
+                            math.min(255, math.floor(sb + db * inverse + 0.5)),
+                            math.min(255, math.floor(sa + da * inverse + 0.5)))
+                    end
+                end
+            end
+        end
+        local dark = { r = 0.035, g = 0.045, b = 0.06 }
+        composite(shadow.generate(width, height, {
+            center_x = 0.46, center_y = 0.59, radius_x = 0.28, radius_y = 0.10,
+            height = 0.55, light_angle = math.rad(-42), offset_scale = 0.18,
+            spread = 0.65, softness = 0.38, opacity = 0.68, color = dark,
+        }))
+        composite(shadow.generate(width, height, {
+            center_x = 0.76, center_y = 0.72, radius_x = 0.20, radius_y = 0.075,
+            height = 0.82, light_angle = math.rad(-42), offset_scale = 0.18,
+            spread = 0.6, softness = 0.42, opacity = 0.56, color = dark,
+        }))
+        local tree, tw, th = nature.rasterize("tree", seed, 44, 64, { palette = "forest" })
+        local crystal, cw, ch = nature.rasterize("crystal", seed + 7, 36, 48, { palette = "ice" })
+        blit(tree, tw, th, 52, 18)
+        blit(crystal, cw, ch, 103, 44)
+        return table.concat(pixels), width, height
     elseif mode == "texture_atlas" then
         local frames={}
         for _,kind in ipairs({"tree","fern","mushroom","crystal"}) do
