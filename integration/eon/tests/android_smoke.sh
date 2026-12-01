@@ -185,7 +185,7 @@ with open(sys.argv[1], "rb") as image:
     width, height = struct.unpack(">II", image.read(24)[16:24])
 with open(sys.argv[2], encoding="utf-8", errors="replace") as log:
     node = re.search(r"EON ANDROID TREE_NODE id=(\S+) x=([0-9.]+) y=([0-9.]+)", log.read())
-assert node, "No selectable evolution node in the mature world"
+assert node, "No selectable evolution node in the runtime world"
 logical_width = int(sys.argv[3])
 scale = min(width / logical_width, height / 540)
 x = round(width / 2 + (float(node[2]) - logical_width / 2) * scale)
@@ -236,7 +236,7 @@ PY
 }
 
 alternate_seed=""
-run landscape-16x9 540x960 0 false 110 960
+run landscape-16x9 540x960 0 false 10 960
 # Switching worlds may save a later checkpoint than the periodic autosave.
 resume_year=$(sed -n  \
     -e 's/.*EON ANDROID SAVED year=\([0-9]*\) slot=1.*/\1/p'  \
