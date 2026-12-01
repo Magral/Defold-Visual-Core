@@ -2,7 +2,39 @@
 
 Общая библиотека состоит из независимых Lua-модулей и GUI-материалов. В проекте Defold добавьте ZIP-архив закреплённой ревизии в **Project → Dependencies** и выполните **Project → Fetch Libraries** либо скопируйте только нужные файлы в каталог `visual_core/`. Корневой `game.project` экспортирует каталог `visual_core/`; демонстрационные сцены и тесты не являются зависимостями игровых проектов.
 
-Все растровые генераторы возвращают RGBA-строки и не изменяют состояние игровой симуляции. Seed задаёт воспроизводимую вариативность. Проверяйте размер буфера как `width * height * 4`; прозрачные результаты рассчитаны на premultiplied alpha, если это указано в описании конкретного модуля.
+Все растровые генераторы возвращают RGBA-строки и не изменяют состояние игровой симуляции. Seed задаёт воспроизводимую вариативность. Проверяйте размер буфера как `width * height * 4`; прозрачные результаты рассчитаны на premultiplied alpha, если это указано в описании конкретного модуля. Архитектура и правила добавления общих технологий описаны в [universal-architecture.md](universal-architecture.md).
+
+## Универсальные базовые инструменты
+
+- [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние.
+- [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
+- [color.lua](../visual_core/color.lua) использует нормализованные RGBA-каналы 0..1, смешивание, градиенты, преобразование hex/bytes и операции premultiplied alpha.
+- [raster.lua](../visual_core/raster.lua) работает с RGBA-строками: premultiply/unpremultiply, source-over композиция, nearest-neighbour масштабирование, crop и alpha bounds. Функция `composite` ожидает premultiplied-alpha у обоих входных буферов.
+
+Пример независимой процедурной генерации:
+
+```lua
+local Random = require "visual_core.random"
+local Noise = require "visual_core.noise"
+local Color = require "visual_core.color"
+
+local root = Random.new(planet_seed)
+local terrain_rng = root:fork("terrain")
+local flora_rng = root:fork("flora")
+
+local terrain = Noise.fbm(0.25, 0.75, terrain_rng:next_integer(), {
+    octaves = 5, frequency = 1, lacunarity = 2, persistence = 0.5,
+    period_x = 4, period_y = 4,
+})
+local biome_color = Color.gradient({
+    { at = 0, color = Color.from_hex("#183B57") },
+    { at = 0.5, color = Color.from_hex("#4B875B") },
+    { at = 1, color = Color.from_hex("#D8C78B") },
+}, terrain)
+local variation = flora_rng:float(0.9, 1.1)
+```
+
+Дочерние RNG-потоки подходят для независимых слоёв генерации: добавление случайных деталей в один слой не меняет последовательность другого. Noise-функции чистые и не хранят глобального состояния.
 
 ## Процедурные поверхности
 
