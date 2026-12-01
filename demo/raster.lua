@@ -6,6 +6,7 @@ local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
 local shadow = require "visual_core.shadow"
 local decals = require "visual_core.procedural_decal"
+local volume = require "visual_core.volume_sprite"
 local texture_atlas = require "visual_core.texture_atlas"
 local palette_map = require "visual_core.palette_map"
 local isometric = require "visual_core.isometric"
@@ -333,6 +334,24 @@ function M.render(mode, seed, strength)
             end
         end
         return table.concat(pixels), width, height
+    elseif mode == "volume_form" or mode == "volume_normal" or mode == "volume_sphere" then
+        local forms={
+            {x=59,y=62,rx=35,ry=30,angle=0.2},
+            {x=89,y=51,rx=23,ry=19,angle=0.5},
+            {kind="capsule",x1=45,y1=72,x2=25,y2=92,radius=9},
+            {kind="capsule",x1=74,y1=75,x2=91,y2=100,radius=8},
+            {x=59,y=60,rx=7,ry=5,cut=true},
+        }
+        local sphere=mode=="volume_sphere"
+        if sphere then forms={{x=64,y=64,rx=54,ry=54}} end
+        local color,w,h,normal=volume.generate(128,128,forms,{
+            seed=seed, blend=10, bevel=sphere and 54 or 22,
+            depth=10+strength*35, roughness=0.35,
+            low_color=sphere and {0.12,0.19,0.34} or {0.035,0.14,0.18},
+            high_color=sphere and {0.65,0.58,0.38} or {0.27,0.76,0.58},
+            specular=0.45,rim_strength=0.40,
+        })
+        return mode=="volume_normal" and normal or color,w,h
     elseif mode == "decals" then
         local frames = {}
         local kinds = { "crack", "rune", "scorch", "moss", "puddle", "footprints" }

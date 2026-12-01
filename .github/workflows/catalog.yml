@@ -41,6 +41,7 @@ jobs:
           lua5.1 tests/vegetation_motion.lua
           lua5.1 tests/vegetation_field.lua
           lua5.1 tests/label_layout.lua
+          lua5.1 tests/volume_sprite.lua
 
   platforms:
     name: Defold 1.14.1 / ${{ matrix.platform }}

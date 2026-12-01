@@ -267,3 +267,8 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 ## Размещение экранных подписей
 
 [`visual_core.label_layout`](label-layout.md) расставляет подписи по приоритету, избегая препятствий, HUD и других подписей, сохраняет допустимое предыдущее направление и ограничивает количество видимых элементов. Не зависит от Defold GUI API.
+
+
+## Процедурный объём и рельеф
+
+[relief.lua](../visual_core/relief.lua) и [volume_sprite.lua](../visual_core/volume_sprite.lua) предоставляют общий 2.5D-рендерер карт высот и композицию органических и геометрических форм. [Контракт, параметры и примеры](volume-sprites.md).

@@ -53,6 +53,9 @@ local modes = {
     { "palette_swap", "Pixel-art palette swap", "Palette variant", "raster" },
     { "isometric_grid", "Isometric tile map", "Elevation", "raster" },
     { "decals", "Procedural surface decal atlas", "Variation", "raster" },
+    { "volume_form", "Dimensional organic form", "Depth", "raster" },
+    { "volume_normal", "Dimensional normal map", "Depth", "raster" },
+    { "volume_sphere", "Spherical relief", "Depth", "raster" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
