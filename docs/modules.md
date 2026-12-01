@@ -1,45 +1,50 @@
 # Подключение модулей
 
-В проекте Defold добавьте ZIP-архив закреплённой ревизии в **Project → Dependencies** и выполните **Project → Fetch Libraries**. Корневой `game.project` экспортирует только `visual_core/`. Для выборочного копирования достаточно забрать нужные файлы в каталог `visual_core/` проекта. В обоих случаях планетарный генератор подключается через `require "visual_core.planet_map"`. Растровые модули используют стандартную библиотеку Lua, а материалы работают в GUI Defold. Репозиторий приватный, поэтому загрузка архива требует доступа к нему. Скрипт интеграции EON размещает модули в `scripts/` для совместимости с существующими точками входа.
+Общая библиотека состоит из независимых Lua-модулей и GUI-материалов. В проекте Defold добавьте ZIP-архив закреплённой ревизии в **Project → Dependencies** и выполните **Project → Fetch Libraries** либо скопируйте только нужные файлы в каталог `visual_core/`. Корневой `game.project` экспортирует каталог `visual_core/`; демонстрационные сцены и тесты не являются зависимостями игровых проектов.
 
-## Поверхность планеты и космос
+Все растровые генераторы возвращают RGBA-строки и не изменяют состояние игровой симуляции. Seed задаёт воспроизводимую вариативность. Проверяйте размер буфера как `width * height * 4`; прозрачные результаты рассчитаны на premultiplied alpha, если это указано в описании конкретного модуля.
 
-`planet_map.rasterize(regions, colors, seed, width, height, ocean_color, biome_layer, grid)` возвращает RGBA. Передавайте регионы строками с севера на юг и цвета в том же порядке. У региона требуется `biome`, а `elevation` и `temperature` влияют на рельеф и иней. Цвета задаются полями `r`, `g`, `b` в диапазоне от 0 до 1. `grid = { columns = ..., rows = ... }` задаёт размеры сетки. По умолчанию используется 16×8. При `biome_layer = true` включаются освещение рельефа, реки и облака.
+## Процедурные поверхности
 
-`planet_map.space(seed)` создаёт звёздный фон. `planet_map.landscape(region, color, seed)` строит панораму. Панорама использует числовой `region.id` и строковый `region.biome`. Размеры этих текстур доступны как `SPACE_WIDTH` и `SPACE_HEIGHT`, `REGION_WIDTH` и `REGION_HEIGHT`.
+- [procedural_texture.lua](../visual_core/procedural_texture.lua) создаёт согласованные цветовые, высотные и normal-карты для камня, грунта, органики и льда.
+- [texture_cache.lua](../visual_core/texture_cache.lua) предоставляет ограниченный LRU-кэш RGBA-буферов по ключу и объёму памяти.
+- [procedural_nature.lua](../visual_core/procedural_nature.lua) генерирует пиксельные деревья, папоротники, грибы, кристаллы, водоросли и кораллы.
+- [vegetation_field.lua](../visual_core/vegetation_field.lua) размещает растительность по seed с кластеризацией, минимальным расстоянием, масштабом и безопасными отступами.
+- [atmosphere_texture.lua](../visual_core/atmosphere_texture.lua) генерирует облачные и атмосферные RGBA-слои в нескольких погодных палитрах.
 
-## Палитры
+## Эффекты и освещение
 
-`procedural_identity.palette(seed, climate)` принимает средние `temperature`, `moisture`, `ocean_share` в диапазоне от 0 до 1 и необязательное отклонение `temperature_anomaly`. Возвращает набор `biome_colors`, индекс палитры и подпись для кэша. `procedural_identity.planet(world)` адаптирует данные EON к тому же API.
+- [light_mask.lua](../visual_core/light_mask.lua) создаёт радиальные, конические и кольцевые маски света.
+- [procedural_outline.lua](../visual_core/procedural_outline.lua) строит контур и мягкое свечение по альфа-маске спрайта.
+- [weather.lua](../visual_core/weather.lua) и [vegetation_motion.lua](../visual_core/vegetation_motion.lua) обеспечивают детерминированное движение частиц погоды и сегментной растительности.
+- [effects.lua](../visual_core/effects.lua) задаёт единый интерфейс применения и обновления GUI-материалов.
 
-## Организмы и поселения
+## Runtime-компоненты
 
-`species_portrait.rasterize(species, seed)` принимает идентификатор, экологическую роль, необязательные `traits` и `habitats`. В числе признаков учитываются температурный оптимум, защита, атака и органы чувств. Предпочтение океана влияет на форму. Размер квадратного портрета доступен как `SIZE`.
+- [gui_pool.lua](../visual_core/gui_pool.lua) переиспользует GUI-узлы с ограниченной ёмкостью.
+- [screen_layout.lua](../visual_core/screen_layout.lua) рассчитывает адаптивную область интерфейса с учётом Safe Area.
+- [camera_fx.lua](../visual_core/camera_fx.lua) и [parallax.lua](../visual_core/parallax.lua) реализуют плавное движение камеры, ударный zoom, тряску и параллакс.
+- [jelly_motion.lua](../visual_core/jelly_motion.lua) и [organic_motion.lua](../visual_core/organic_motion.lua) предоставляют независимые от конкретной игры модели органической деформации.
 
-`settlement_art.rasterize(seed, region, era, color, district_count)` принимает числовой идентификатор региона, биом, эпоху от 0 до 4, цвет с компонентами `x`, `y`, `z` от 0 до 1 и число районов от 1 до 7. Размер квадратной текстуры также доступен как `SIZE`.
-
-`settlement_art.in_landscape(background, width, height, sprite, water)` встраивает поселение в непрозрачную RGBA-панораму с порядком строк снизу вверх. Передайте результат `settlement_art.rasterize` как `sprite`. Параметр `water` включает отражение на воде.
-
-## Вывод в Defold
-
-Генераторы возвращают строки байтов в формате RGBA. Прозрачные края рассчитаны для смешивания с предумноженной альфой. Для нового результата используйте `gui.new_texture`; для обновления уже выделенной текстуры используйте `gui.set_texture_data`. Интеграция EON показывает кэширование текстур по сиду и данным, влияющим на изображение.
+## Пример подключения растрового модуля
 
 ```lua
-local planet = require "visual_core.planet_map"
-local identity = require "visual_core.procedural_identity"
-local portrait = require "visual_core.species_portrait"
-local settlement = require "visual_core.settlement_art"
+local nature = require "visual_core.procedural_nature"
+local field = require "visual_core.vegetation_field"
 
-local region = { id = 1, biome = "forest", elevation = 0.65 }
-local palette = identity.palette(42, { temperature = 0.59, moisture = 0.65 })
-local color = palette.biome_colors.forest
-local surface = planet.rasterize({ region }, { color }, 42, 192, 128,
-    palette.biome_colors.ocean, true, { columns = 1, rows = 1 })
-local species = portrait.rasterize({ id = 1, role = "predator", traits = { defense = 0.65 } }, 42)
-local city = settlement.rasterize(42, region, 2, { x = color.r, y = color.g, z = color.b }, 5)
-local landscape = settlement.in_landscape(planet.landscape(region, color, 42),
-    planet.REGION_WIDTH, planet.REGION_HEIGHT, city, false)
-gui.new_texture("surface", 192, 128, "rgba", surface, true)
+local pixels, width, height = nature.rasterize("fern", 42, 64, 80, {
+    palette = "forest",
+})
+local placements, count = field.generate(42, 640, 360, {
+    count = 80,
+    margin = 24,
+    min_distance = 14,
+    cluster = 0.6,
+    kinds = { "tree", "fern", "mushroom", "crystal" },
+})
+
+assert(#pixels == width * height * 4)
+assert(count <= 80)
 ```
 
 ## Процедурные GUI-материалы

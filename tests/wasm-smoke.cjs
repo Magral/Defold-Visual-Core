@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field']);
+            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);
@@ -79,21 +79,17 @@ async function main() {
         pageThree.catch(()=>{});
         await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await pageThree;
-        const pageFour=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED caustics'),timeout:5000});
-        pageFour.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
-        await pageFour;
         const aquatic=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED aquatic'),timeout:5000});
         aquatic.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*0.80,y:bounds.height*(640-373)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-163)/640},delay:180});
         await aquatic;
         const aurora=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED aurora'),timeout:5000});
         aurora.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*0.80,y:bounds.height*(640-338)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await aurora;
         const field=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED vegetation_field'),timeout:5000});
         field.catch(()=>{});
-        await canvas.click({position:{x:bounds.width*0.80,y:bounds.height*(640-303)/640},delay:180});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-513)/640},delay:180});
         await field;
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
         assert.deepEqual(errors, []);
