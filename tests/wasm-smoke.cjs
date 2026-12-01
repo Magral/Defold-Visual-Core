@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'geometry', 'particles',
-            'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement']);
+            'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement', 'surface_texture', 'surface_normal']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);

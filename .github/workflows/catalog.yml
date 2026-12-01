@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lua:
-    name: Lua 5.1 and CPU benchmark
+    name: Lua 5.1 functional tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
           find visual_core demo tests -type f \( -name '*.lua' -o -name '*.gui_script' \) -print0 | xargs -0 -r -n1 luac5.1 -p
           lua5.1 tests/run.lua
           lua5.1 tests/runtime_modules.lua
-          lua5.1 tests/benchmark.lua
+          lua5.1 tests/procedural_texture.lua
 
   platforms:
     name: Defold 1.14.1 / ${{ matrix.platform }}

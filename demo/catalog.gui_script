@@ -4,7 +4,6 @@ local geometry = require "visual_core.geometry"
 local particles = require "visual_core.particles"
 local pools = require "visual_core.gui_pool"
 local quality = require "visual_core.quality"
-local stats = require "visual_core.frame_stats"
 local raster = require "demo.raster"
 
 local modes = {
@@ -25,6 +24,8 @@ local modes = {
     { "palette", "Biome palette", "Temperature", "raster" },
     { "portrait", "Species portrait", "Defense", "raster" },
     { "settlement", "Settlement panorama", "Era", "raster" },
+    { "surface_texture", "Surface texture", "Relief", "raster" },
+    { "surface_normal", "Surface normal map", "Relief", "raster" },
 }
 local profiles = { "low", "medium", "high" }
 local center_x, center_y = 346, 339
@@ -65,8 +66,6 @@ local function show(self)
     })
     self.limits = limits
     self.time, self.burst_age = 0, 0
-    self.stats = stats.new(180)
-    self.last_frame = nil
     self.particle_state = particles.new(self.seed, key == "particles" and limits.particles or 0)
     for i, tab in ipairs(self.tabs) do
         gui.set_color(tab, i == self.selected and accent or panel)
@@ -127,7 +126,7 @@ function init(self)
     gui.set_texture(self.overlay, "quad")
     effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
     for i, mode in ipairs(modes) do
-        self.tabs[i] = button(self, 786, 548 - (i - 1) * 28, 234, 26, mode[2], function()
+        self.tabs[i] = button(self, 786, 548 - (i - 1) * 25, 234, 23, mode[2], function()
             select_mode(self, i)
         end)
     end
@@ -159,7 +158,6 @@ function init(self)
         show(self)
     end)
     self.amount = label(144, 42, "", muted)
-    self.metrics = label(345, 42, "", muted)
     show(self)
     if sys.get_config_int("catalog.smoke", 0) == 1 then
         self.smoke_elapsed, self.smoke_stage = 0, 0
@@ -209,9 +207,6 @@ end
 
 function update(self, dt)
     self.time = self.time + dt
-    local now = socket.gettime()
-    if self.last_frame then stats.push(self.stats, now - self.last_frame) end
-    self.last_frame = now
     local mode = modes[self.selected]
     if self.enabled then
         if mode[4] == "shader" then
@@ -225,12 +220,6 @@ function update(self, dt)
             gui.set_scale(self.pulse, vmath.vector3(1 + wave, 1 + wave, 1))
             gui.set_rotation(self.pulse, vmath.vector3(0, 0, wave * 70))
         end
-    end
-    self.metric_age = (self.metric_age or 0) + dt
-    if self.metric_age >= 0.5 then
-        local fps, p95, missed = stats.report(self.stats)
-        if fps then gui.set_text(self.metrics, string.format("%.0f FPS / p95 %.1f ms / +%d", fps, p95, missed)) end
-        self.metric_age = 0
     end
     if self.smoke_elapsed then
         self.smoke_elapsed = self.smoke_elapsed + dt

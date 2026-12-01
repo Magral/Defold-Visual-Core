@@ -71,7 +71,6 @@ end
 ```sh
 lua5.1 tests/runtime_modules.lua
 lua5.1 tests/run.lua
-lua5.1 tests/benchmark.lua
 ```
 
 Тесты проверяют лимит пула, повторное включение узлов, Safe Area с нестандартными inset, устойчивость пружины к большому dt и крайние случаи геометрических функций.
