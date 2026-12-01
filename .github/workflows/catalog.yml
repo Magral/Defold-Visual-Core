@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Superseded commits should not occupy runners or leave stale checks queued.
+concurrency:
+  group: visual-core-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lua:
     name: Lua 5.1 functional tests
