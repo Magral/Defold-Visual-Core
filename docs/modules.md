@@ -136,3 +136,8 @@ local fps, p95_ms, missed_60hz = frame_stats.report(frames)
 `effect_geometry.segment(ax, ay, bx, by, minimum_length)` возвращает центр, длину и угол луча либо `nil` для слишком короткого отрезка. `charge(remaining, duration)` преобразует оставшееся время в прогресс. `water_motion.flow(x, y, time)` даёт детерминированное поле скорости, а `wrap(position, center, half_extent)` зацикливает координату в области.
 
 Примеры интеграции и тесты находятся в [Runtime-компонентах](runtime-components.md).
+
+
+## Боевые эффекты
+
+GUI-материалы `impact`, `slash` и `lightning` используют единый `effect_params`: время в секундах, сила 0–1, детализация профиля и seed. Применяйте их через `effects.apply(node, "impact", time, strength, detail, seed)`, а затем обновляйте через `effects.update`. Все три материала возвращают premultiplied alpha и не требуют текстурных атласов. Демонстрация находится в каталоге эффектов.

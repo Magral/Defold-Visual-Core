@@ -1,0 +1,14 @@
+name: "impact"
+tags: "gui"
+vertex_program: "/visual_core/materials/effect.vp"
+fragment_program: "/visual_core/materials/impact.fp"
+vertex_space: VERTEX_SPACE_WORLD
+vertex_constants {
+  name: "view_proj"
+  type: CONSTANT_TYPE_VIEWPROJ
+}
+fragment_constants {
+  name: "effect_params"
+  type: CONSTANT_TYPE_USER
+  value { y: 0.75 z: 2.0 }
+}

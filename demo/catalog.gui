@@ -10,3 +10,7 @@ materials { name: "water" material: "/visual_core/materials/water.material" }
 materials { name: "tissue" material: "/visual_core/materials/tissue.material" }
 materials { name: "atmosphere" material: "/visual_core/materials/atmosphere.material" }
 materials { name: "vignette" material: "/visual_core/materials/vignette.material" }
+
+materials { name: "impact" material: "/visual_core/materials/impact.material" }
+materials { name: "slash" material: "/visual_core/materials/slash.material" }
+materials { name: "lightning" material: "/visual_core/materials/lightning.material" }
