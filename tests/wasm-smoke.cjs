@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field']);
+            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);
@@ -91,6 +91,12 @@ async function main() {
         field.catch(()=>{});
         await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-513)/640},delay:180});
         await field;
+        const palette=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED palette_swap'),timeout:5000});
+        palette.catch(()=>{});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-478)/640},delay:180});
+        await palette;
+        const palettePreview=await canvas.screenshot();
+        assert(!palettePreview.equals(after), 'Palette remapping should produce a distinct sprite preview');
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
         assert.deepEqual(errors, []);
         if (process.argv[3]) fs.writeFileSync(process.argv[3], after);
