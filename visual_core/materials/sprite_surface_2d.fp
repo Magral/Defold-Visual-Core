@@ -35,7 +35,7 @@ vec3 surface_normal()
     }
 
     vec3 tangent = (dpdx * duvdy.y - dpdy * duvdy.x) / determinant;
-    vec3 bitangent = (-dpdx * duvdy.x + dpdy * duvdy.x) / determinant;
+    vec3 bitangent = (-dpdx * duvdy.x + dpdy * duvdx.x) / determinant;
 
     tangent = normalize(tangent - geometric_normal * dot(geometric_normal, tangent));
     bitangent = normalize(bitangent - geometric_normal * dot(geometric_normal, bitangent)
