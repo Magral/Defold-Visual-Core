@@ -151,3 +151,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Контур и свечение спрайта
 
 `procedural_outline.generate(width, height, rgba, options)` принимает RGBA-изображение с альфа-маской и возвращает `outline_rgba, glow_rgba, output_width, output_height`. Используется двухпроходное расстояние до силуэта; результат расширяется padding, чтобы обводка не обрезалась. Цвета задаются компонентами 0–1. Подробнее: [генератор обводки](procedural-outline.md).
+
+## Камера и параллакс
+
+`camera_fx.new`, `target`, `shake`, `punch`, `step` управляют визуальным положением и масштабом. `parallax.offset` вычисляет смещение от исходной позиции камеры; `parallax.tiles` возвращает центры повторяющихся тайлов. Материалы `magic_circle` и `cracks` подключаются через `effects.apply/update`. [API](camera-and-magic.md).

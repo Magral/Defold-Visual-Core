@@ -5,6 +5,8 @@ local particles = require "visual_core.particles"
 local pools = require "visual_core.gui_pool"
 local quality = require "visual_core.quality"
 local raster = require "demo.raster"
+local camera_fx = require "visual_core.camera_fx"
+local parallax = require "visual_core.parallax"
 
 local modes = {
     { "noise", "Procedural noise", "Scale", "shader" },
@@ -32,7 +34,11 @@ local modes = {
     { "surface_normal", "Surface normal map", "Relief", "raster" },
     { "outline", "Sprite outline", "Width", "raster" },
     { "glow", "Sprite glow", "Intensity", "raster" },
+    { "magic_circle", "Magic circle and runes", "Intensity", "shader" },
+    { "cracks", "Glowing fissures", "Width", "shader" },
+    { "camera", "Camera and parallax", "Impact", "camera" },
 }
+local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
 local center_x, center_y = 346, 339
 local foreground = vmath.vector4(0.85, 0.94, 0.96, 1)
@@ -73,9 +79,21 @@ local function show(self)
     self.limits = limits
     self.time, self.burst_age = 0, 0
     self.particle_state = particles.new(self.seed, key == "particles" and limits.particles or 0)
+    self.page = math.floor((self.selected - 1) / PAGE_SIZE)
     for i, tab in ipairs(self.tabs) do
-        gui.set_color(tab, i == self.selected and accent or panel)
+        local index = self.page * PAGE_SIZE + i
+        local entry = modes[index]
+        gui.set_enabled(tab.node, entry ~= nil)
+        gui.set_enabled(tab.text, entry ~= nil)
+        if entry then
+            gui.set_text(tab.text, entry[2])
+            gui.set_color(tab.node, index == self.selected and accent or panel)
+        end
     end
+    gui.set_text(self.page_label, string.format("Page %d / %d", self.page+1, math.ceil(#modes/PAGE_SIZE)))
+    self.camera = camera_fx.new()
+    self.camera_cycle = -1
+    for _, node in ipairs(self.camera_nodes) do gui.set_enabled(node, self.enabled and key=="camera") end
     pools.finish(self.mark_pool)
     gui.set_enabled(self.shader, self.enabled and kind == "shader")
     gui.set_enabled(self.raster, self.enabled and kind == "raster")
@@ -131,11 +149,27 @@ function init(self)
     gui.set_texture(self.shader, "quad")
     gui.set_texture(self.overlay, "quad")
     effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
-    for i, mode in ipairs(modes) do
-        self.tabs[i] = button(self, 786, 560 - (i - 1) * 17, 234, 17, mode[2], function()
-            select_mode(self, i)
-        end)
+    self.camera_nodes = {}
+    local colors = {vmath.vector4(0.18,0.31,0.48,1),vmath.vector4(0.24,0.58,0.65,1),vmath.vector4(0.86,0.69,0.36,1)}
+    for i=1,3 do
+        self.camera_nodes[i]=box(center_x,center_y,200-i*38,36+i*16,colors[i],"art")
     end
+    for i=1,PAGE_SIZE do
+        local slot=i
+        local node, text=button(self,786,548-(i-1)*35,234,31,"",function()
+            local index=self.page*PAGE_SIZE+slot
+            if modes[index] then select_mode(self,index) end
+        end)
+        self.tabs[i]={node=node,text=text}
+    end
+    button(self,714,104,75,34,"Prev",function()
+        select_mode(self,math.max(1,(self.page-1)*PAGE_SIZE+1))
+    end)
+    button(self,858,104,75,34,"Next",function()
+        local page=math.min(math.ceil(#modes/PAGE_SIZE)-1,self.page+1)
+        select_mode(self,page*PAGE_SIZE+1)
+    end)
+    self.page_label=label(751,60,"",muted)
     local _, quality_text = button(self, 114, 94, 140, 42, "", function()
         self.profile = self.profile % #profiles + 1
         show(self)
@@ -221,6 +255,20 @@ function update(self, dt)
             draw_ring(self)
         elseif mode[1] == "particles" then
             draw_particles(self, dt)
+        elseif mode[1] == "camera" then
+            local cycle=math.floor(self.time/2)
+            if cycle~=self.camera_cycle then
+                self.camera_cycle=cycle
+                camera_fx.shake(self.camera,18*self.strength,0.55,16,self.seed+cycle)
+                camera_fx.punch(self.camera,0.25*self.strength,0.55)
+            end
+            camera_fx.target(self.camera,math.sin(self.time*1.5)*95,0,1+0.1*math.sin(self.time))
+            local x,y,z,sx,sy=camera_fx.step(self.camera,dt)
+            for i,node in ipairs(self.camera_nodes) do
+                local dx,dy=parallax.offset(x-sx,y-sy,0,0,i*0.31,0.5)
+                gui.set_position(node,vmath.vector3(center_x+dx+sx,center_y+(i-2)*100+dy+sy,0))
+                gui.set_scale(node,vmath.vector3(z,z,1))
+            end
         elseif mode[1] == "animation" then
             local wave = animation.pulse(self.time, 0.4 + 2 * self.strength)
             gui.set_scale(self.pulse, vmath.vector3(1 + wave, 1 + wave, 1))
@@ -238,6 +286,8 @@ function update(self, dt)
                 print("VCORE_MODE " .. modes[self.selected][1])
             else
                 self.smoke_elapsed = nil
+                self.selected = 1
+                show(self)
                 print("VCORE_CATALOG_OK")
             end
         end

@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement', 'surface_texture', 'surface_normal', 'outline', 'glow']);
+            'geometry', 'particles', 'animation', 'planet', 'space', 'landscape', 'palette', 'portrait', 'settlement', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);
@@ -60,7 +60,7 @@ async function main() {
             timeout: 5000,
         });
         selected.catch(() => {});
-        await canvas.click({ position: { x: bounds.width * 0.80, y: bounds.height * 0.147 }, delay: 180 });
+        await canvas.click({ position: { x: bounds.width * 0.80, y: bounds.height * (640-548)/640 }, delay: 180 });
         await selected;
         const after = await canvas.screenshot();
         const next = page.waitForEvent('console', {
@@ -71,6 +71,10 @@ async function main() {
         await page.keyboard.press('ArrowRight', { delay: 180 });
         await next;
         const water = await canvas.screenshot();
+        const pageTwo=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED geometry'),timeout:5000});
+        pageTwo.catch(()=>{});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
+        await pageTwo;
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
         assert.deepEqual(errors, []);
         if (process.argv[3]) fs.writeFileSync(process.argv[3], after);
