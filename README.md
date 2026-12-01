@@ -16,6 +16,7 @@
 | [procedural_decal.lua](visual_core/procedural_decal.lua) | Пиксельные декали трещин, рун, ожогов, мха, луж и следов |
 | [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
 | [screen_layout.lua](visual_core/screen_layout.lua) | Safe Area и вписывание адаптивного интерфейса в разные экраны |
+| [label_layout.lua](visual_core/label_layout.lua) | Приоритетные экранные подписи без пересечений с HUD и объектами; [API](docs/label-layout.md) |
 | [dynamic_texture.lua](visual_core/dynamic_texture.lua) | Общий жизненный цикл динамических GUI-текстур и обновление по revision |
 | [animation.lua](visual_core/animation.lua) | Универсальные easing-кривые, smoothstep, pulse и frame-rate independent damping |
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
