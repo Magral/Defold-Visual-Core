@@ -8,7 +8,9 @@ end
 local function validate_grid(tile_width, tile_height, origin_x, origin_y, elevation)
     assert(finite(tile_width) and tile_width > 0, "tile width must be positive")
     assert(finite(tile_height) and tile_height > 0, "tile height must be positive")
-    origin_x, origin_y, elevation = origin_x or 0, origin_y or 0, elevation or 0
+    if origin_x == nil then origin_x = 0 end
+    if origin_y == nil then origin_y = 0 end
+    if elevation == nil then elevation = 0 end
     assert(finite(origin_x) and finite(origin_y) and finite(elevation),
         "isometric origin and elevation must be finite")
     return origin_x, origin_y, elevation
