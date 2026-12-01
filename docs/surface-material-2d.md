@@ -76,6 +76,10 @@ local bytes = SurfaceMap.pack(width, height, {
 local neutral = SurfaceMap.neutral(width, height)
 ```
 
+## Демонстрация
+
+Откройте `demo/surface_preview.collection` в Defold либо запустите отдельную smoke-сборку с настройками `tests/surface-preview.settings`. На сфере используются согласованные цветовая, normal и surface-карты; перемещение point light меняет diffuse и specular освещение. Сборка проверяется для WASM и Android ARM64. Браузерный smoke сохраняет скриншот `surface-preview.png` в артефакты CI.
+
 ## Освещение и стоимость
 
 Материал использует встроенный `/builtins/materials/lighting.glsl`: ambient, directional, point и spot lights, до четырёх источников на пиксель. AO влияет на ambient-компонент, а не искусственно затемняет прямые источники. Specular — недорогая Blinn–Phong аппроксимация, roughness управляет шириной блика. Emission добавляется после освещения и не создаёт bloom автоматически: для ореола используйте отдельный glow/outline слой.

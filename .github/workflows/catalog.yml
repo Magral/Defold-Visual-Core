@@ -42,6 +42,7 @@ jobs:
           lua5.1 tests/vegetation_field.lua
           lua5.1 tests/label_layout.lua
           lua5.1 tests/volume_sprite.lua
+          lua5.1 tests/surface_material.lua
 
   platforms:
     name: Defold 1.14.1 / ${{ matrix.platform }}
@@ -89,6 +90,19 @@ jobs:
             --bundle-output "$RUNNER_TEMP/normal-preview" build bundle
           NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/normal-smoke.cjs \
             "$RUNNER_TEMP/normal-preview/DefoldVisualCore" "$RUNNER_TEMP/normal-preview.png"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform wasm-web --architectures wasm-web \
+            --variant debug --archive --settings tests/surface-preview.settings \
+            --bundle-output "$RUNNER_TEMP/surface-preview" build bundle
+          NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/surface-smoke.cjs \
+            "$RUNNER_TEMP/surface-preview/DefoldVisualCore" "$RUNNER_TEMP/surface-preview.png"
+      - name: Upload surface material preview
+        if: matrix.platform == 'wasm-web' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-core-surface-material-preview
+          path: ${{ runner.temp }}/surface-preview.png
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Upload normal mapping preview
         if: matrix.platform == 'wasm-web' && always()
         uses: actions/upload-artifact@v4
@@ -105,3 +119,7 @@ jobs:
             --variant debug --archive --bundle-format apk --settings tests/normal-preview.settings \
             --bundle-output "$RUNNER_TEMP/normal-preview-android" build bundle
           python3 tests/check_apk.py "$RUNNER_TEMP/normal-preview-android"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform arm64-android --architectures arm64-android \
+            --variant debug --archive --bundle-format apk --settings tests/surface-preview.settings \
+            --bundle-output "$RUNNER_TEMP/surface-preview-android" build bundle
+          python3 tests/check_apk.py "$RUNNER_TEMP/surface-preview-android"

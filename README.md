@@ -44,7 +44,7 @@
 
 ## Normal mapping 2D
 
-Материал `sprite_normal_2d` использует второй sampler `normal_sampler` и tangent-space normal map. Для двух атласов задайте совпадающие имена кадров через `rename_patterns`; демонстрация находится в `demo/normal_preview.collection`, подробности — в [документации](docs/normal-mapping-2d.md).
+Материал `sprite_normal_2d` использует второй sampler `normal_sampler` и tangent-space normal map. Для двух атласов задайте совпадающие имена кадров через `rename_patterns`; демонстрация находится в `demo/normal_preview.collection`, подробности — в [документации](docs/normal-mapping-2d.md). Новый `sprite_surface_2d` объединяет normal map, specular, roughness, AO и emission; его трёхтекстурная демонстрация находится в `demo/surface_preview.collection`.
 
 
 [Runtime-компоненты](docs/runtime-components.md) описывают пулы GUI-узлов, Safe Area и органическую анимацию.
