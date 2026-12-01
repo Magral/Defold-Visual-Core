@@ -122,7 +122,7 @@ gui = {
         calls[#calls + 1] = { "new", name, width, height, format, pixels, flip_vertically }
         return true
     end,
-    set_texture_data = function(name, width, height, format, pixels, premultiplied)
+    set_texture_data = function(name, width, height, format, pixels, flip_vertically)
         calls[#calls + 1] = { "update", name, width, height, format, pixels, flip_vertically }
         return true
     end,
