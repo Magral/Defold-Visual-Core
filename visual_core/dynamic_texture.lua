@@ -41,9 +41,10 @@ function M.upload(state, rgba, revision, force)
     return false
 end
 
+-- Mark the content stale without forgetting that the GPU texture already exists.
+-- The next upload must therefore update it rather than create a duplicate name.
 function M.invalidate(state)
     assert(type(state) == "table", "invalid dynamic texture state")
-    state.ready = false
     state.revision = nil
 end
 
