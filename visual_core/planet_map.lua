@@ -49,6 +49,7 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
     end
     options = options or {}
     local cloud_strength = clamp(tonumber(options.cloud_strength) or 1, 0, 1)
+    local land_detail_scale = clamp(tonumber(options.land_detail_scale) or 1, 0.5, 3)
     seed = math.floor(math.abs(tonumber(seed) or 1)) % 65521
     local terrain_salt = (seed + 2609) * 144269
     local detail_salt = (seed + 4099) * 144269
@@ -99,7 +100,8 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
                 -- Share a few deterministic noise fields across relief, water and cloud detail.
                 -- Recomputing many independent fields for every pixel stalled mobile rendering.
                 local terrain = smooth_noise(detail_x * 0.24 + 131, detail_y * 0.24 - 47, terrain_salt)
-                local detail, slope = smooth_noise(detail_x * 0.88 + 89, detail_y * 0.88 + 173, detail_salt, biome_layer)
+                local detail, slope = smooth_noise(detail_x * 0.88 * land_detail_scale + 89,
+                    detail_y * 0.88 * land_detail_scale + 173, detail_salt, biome_layer)
                 local cloud = biome_layer and smooth_noise(detail_x * 0.24 + detail_y * 0.13 + 41,
                     detail_y * 0.58 - 17, cloud_salt) or 0
                 local broad_coast = (smooth_noise(detail_x * 0.52, detail_y * 0.52, coast_salt) - 0.5) * 0.30

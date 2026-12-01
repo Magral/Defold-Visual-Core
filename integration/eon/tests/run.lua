@@ -2288,13 +2288,19 @@ test("planet surface cloud strength is optional and deterministic", function()
     local ocean = { r = 0.04, g = 0.18, b = 0.42 }
     local default = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true)
     local explicit_default = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
-        { cloud_strength = 1 })
+        { cloud_strength = 1, land_detail_scale = 1 })
     local reduced = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
         { cloud_strength = 0.24 })
-    check(default == explicit_default, "default cloud strength changed existing raster output")
+    local detailed = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
+        { cloud_strength = 0.24, land_detail_scale = 1.75 })
+    check(default == explicit_default, "default visual options changed existing raster output")
     check(reduced == PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
         { cloud_strength = 0.24 }), "reduced clouds changed for the same seed")
+    check(detailed == PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
+        { cloud_strength = 0.24, land_detail_scale = 1.75 }),
+        "scaled terrain detail changed for the same seed")
     check(default ~= reduced, "cloud strength did not affect the planetary surface")
+    check(reduced ~= detailed, "land detail scale did not affect the planetary surface")
 end)
 
 
