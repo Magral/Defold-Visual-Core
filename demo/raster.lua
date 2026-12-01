@@ -6,6 +6,7 @@ local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
 local texture_atlas = require "visual_core.texture_atlas"
 local palette_map = require "visual_core.palette_map"
+local isometric = require "visual_core.isometric"
 local atmosphere = require "visual_core.atmosphere_texture"
 local surface_cache = cache.new(4, 4 * 128 * 128 * 8)
 
@@ -205,6 +206,78 @@ function M.render(mode, seed, strength)
         local remapped = palette_map.remap(source, width, height,
             source_palette, target_palettes[variant])
         return remapped, width, height
+    elseif mode == "isometric_grid" then
+        local width, height = 160, 128
+        local tile_width, tile_height = 28, 16
+        local origin_x, origin_y = 80, 108
+        local palette_name = ({ "forest", "desert", "ice", "alien" })[seed % 4 + 1]
+        local palettes = {
+            forest = { top = { 66, 132, 82 }, edge = { 35, 78, 48 }, accent = { 126, 181, 104 } },
+            desert = { top = { 173, 130, 77 }, edge = { 111, 76, 43 }, accent = { 225, 190, 126 } },
+            ice = { top = { 87, 150, 185 }, edge = { 43, 91, 126 }, accent = { 174, 222, 241 } },
+            alien = { top = { 107, 89, 160 }, edge = { 57, 45, 111 }, accent = { 184, 145, 221 } },
+        }
+        local colors = palettes[palette_name]
+        local items = {}
+        for tile_y = 0, 4 do
+            for tile_x = 0, 4 do
+                local elevation = ((seed + tile_x * 7 + tile_y * 11) % 4) * strength * 3.5
+                items[#items + 1] = {
+                    tile_x = tile_x, tile_y = tile_y, elevation = elevation,
+                    order = (tile_x * 3 + tile_y) % 2,
+                }
+            end
+        end
+        local pixels = {}
+        local transparent = string.char(0, 0, 0, 0)
+        for i = 1, width * height do pixels[i] = transparent end
+        local function put(x, y, color)
+            if x >= 0 and x < width and y >= 0 and y < height then
+                pixels[y * width + x + 1] = string.char(color[1], color[2], color[3], 255)
+            end
+        end
+        local function blit(source, sw, sh, ox, oy)
+            for py = 0, sh - 1 do
+                for px = 0, sw - 1 do
+                    local source_index = (py * sw + px) * 4 + 1
+                    if source:byte(source_index + 3) > 0 then
+                        local dx, dy = ox + px, oy + py
+                        if dx >= 0 and dx < width and dy >= 0 and dy < height then
+                            pixels[dy * width + dx + 1] = source:sub(source_index, source_index + 3)
+                        end
+                    end
+                end
+            end
+        end
+        for _, tile in ipairs(isometric.sort(items)) do
+            local center_x, center_y = isometric.project(tile.tile_x, tile.tile_y,
+                tile_width, tile_height, origin_x, origin_y, tile.elevation)
+            local min_x = math.max(0, math.floor(center_x - tile_width * 0.5))
+            local max_x = math.min(width - 1, math.ceil(center_x + tile_width * 0.5))
+            local min_y = math.max(0, math.floor(height - center_y - tile_height * 0.5))
+            local max_y = math.min(height - 1, math.ceil(height - center_y + tile_height * 0.5))
+            for py = min_y, max_y do
+                for px = min_x, max_x do
+                    local screen_y = height - py - 0.5
+                    if isometric.diamond_contains(px + 0.5, screen_y, center_x, center_y,
+                        tile_width, tile_height) then
+                        local edge = math.abs(px + 0.5 - center_x) / (tile_width * 0.5)
+                            + math.abs(screen_y - center_y) / (tile_height * 0.5)
+                        local color = edge > 0.82 and colors.edge or
+                            (tile.elevation > 5 and colors.accent or colors.top)
+                        put(px, py, color)
+                    end
+                end
+            end
+            if (tile.tile_x * 5 + tile.tile_y + seed) % 4 == 0 then
+                local kind = (tile.tile_x + tile.tile_y) % 2 == 0 and "tree" or "crystal"
+                local sprite, sw, sh = nature.rasterize(kind,
+                    seed + tile.tile_x * 17 + tile.tile_y * 31, 16, 22, { palette = palette_name })
+                blit(sprite, sw, sh, math.floor(center_x - sw * 0.5),
+                    math.floor(height - center_y + tile_height * 0.5 - sh))
+            end
+        end
+        return table.concat(pixels), width, height
     end
     error("unknown raster effect " .. tostring(mode))
 end
