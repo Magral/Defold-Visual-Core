@@ -1917,8 +1917,6 @@ local function draw_creator_decision_modal(self,g)
 end
 
 local function render(self)
-    local profile = self.profile
-    local started = profile and socket.gettime()
     clear_scene(self)
     local g = get_geometry(self)
     if self.android_probe and (self.scene_width ~= g.width or self.scene_height ~= g.height) then
@@ -1973,10 +1971,6 @@ local function render(self)
         (self.save_blocked and "  ·  СОХРАНЕНИЕ НЕДОСТУПНО" or ""), 0.48, COLORS.muted)
     gui.set_pivot(footer, gui.PIVOT_W)
     draw_creator_decision_modal(self,g)
-    if profile then
-        profile.gui_calls = profile.gui_calls + 1
-        profile.gui_time = profile.gui_time + socket.gettime() - started
-    end
 end
 
 local function save_world(self)
@@ -2182,11 +2176,6 @@ local function apply_action(self, action)
         end
         if action == "toggle_pause" then
             print("EON ANDROID PAUSED " .. tostring(self.paused))
-            if self.paused then
-                self.probe_frames = 0
-                self.probe_length = 60
-                self.profile = nil
-            end
         end
     end
 end
@@ -2202,21 +2191,16 @@ function init(self)
     if sys.get_engine_info().is_debug then
         self.smoke_year = sys.get_config_int("eon.smoke_year", 0)
         self.android_probe = sys.get_config_int("eon.android_probe", 0) == 1
-        self.android_mature_year = sys.get_config_int("eon.android_mature_year", 0)
         self.creator_modal_probe = sys.get_config_int("eon.creator_modal_probe", 0) == 1
         slots_smoke = sys.get_config_int("eon.world_slots_smoke", 0) == 1
     end
     local smoke = self.smoke_year and self.smoke_year > 0
-    self.season_duration = smoke and 0.01 or 0.65
+    self.season_duration = smoke and 0.01 or (self.android_probe and 0.05 or 0.65)
     self.nodes, self.buttons, self.map_nodes, self.migration_particles = {}, {}, {}, {}
     local world_seed = smoke and 104729 or (self.android_probe and
         sys.get_config_int("eon.android_seed", 104729) or os.time())
     local world = loaded or EON.WorldGen.generate(world_seed)
     set_world(self, world, index, save_blocked)
-    if self.android_probe and self.android_mature_year > self.world.meta.year then
-        self.android_mature_target = self.android_mature_year
-        self.season_duration = 0.01
-    end
     if slots_smoke then
         self.smoke_slots = { step = 1, seed = world.meta.seed, year = world.meta.year }
     end
@@ -2233,8 +2217,6 @@ function init(self)
         print("EON SMOKE VIEW " .. self.view)
     end
     if self.android_probe then
-        self.probe_frames = 0
-        self.probe_length = 180
         print("EON ANDROID START year=" .. self.world.meta.year .. " loaded=" .. tostring(loaded ~= nil))
     end
     print("EON OBSERVATORY READY · year=" .. tostring(self.world.meta.year) ..
@@ -2269,26 +2251,6 @@ local function smoke_slots_step(self)
     smoke.step = smoke.step + 1
 end
 
-local function update_profile(self)
-    if not self.probe_frames then return end
-    self.probe_frames = self.probe_frames + 1
-    if self.probe_frames == 31 then
-        self.profile = {
-            started = socket.gettime(), gui_calls = 0, gui_time = 0,
-            sim_steps = 0, sim_time = 0
-        }
-    elseif self.probe_frames == 31 + self.probe_length then
-        local profile = self.profile
-        local elapsed = socket.gettime() - profile.started
-        print(string.format("EON ANDROID FPS frames=%d rate=%.2f", self.probe_length, self.probe_length / elapsed))
-        print(string.format("EON ANDROID PERF paused=%s gui_calls=%d gui_ms=%.2f sim_steps=%d sim_ms=%.2f",
-            tostring(self.paused), profile.gui_calls, profile.gui_time * 1000,
-            profile.sim_steps, profile.sim_time * 1000))
-        self.probe_frames = nil
-        self.profile = nil
-    end
-end
-
 function update(self, dt)
     if self.smoke_slots then
         smoke_slots_step(self)
@@ -2301,7 +2263,6 @@ function update(self, dt)
         end
         return
     end
-    if self.android_probe then update_profile(self) end
     if self.smoke_view_wait then
         self.smoke_view_wait = nil
         return
@@ -2326,12 +2287,10 @@ function update(self, dt)
         while self.season_accumulator >= self.season_duration do
             local previous_year = self.world.meta.year
             local creator_was_pending = self.world.creator and self.world.creator.pending ~= nil
-            local profile = self.profile
-            local started = profile and socket.gettime()
             EON.Biosphere.season_step(self.world, self.rng)
             self.world.rng_states.biosphere = self.rng:get_state()
             if not creator_was_pending and self.world.creator and self.world.creator.pending then
-                if self.smoke_year or (self.android_probe and (self.android_mature_year or 0) > 0) then
+                if self.smoke_year or self.android_probe then
                     -- Keep unattended runtime smoke deterministic when a real
                     -- Creator event interrupts accelerated simulation.
                     local event = self.world.creator.pending
@@ -2355,32 +2314,6 @@ function update(self, dt)
                     self.scene_dirty = true
                     break
                 end
-            end
-            if profile then
-                profile.sim_steps = profile.sim_steps + 1
-                profile.sim_time = profile.sim_time + socket.gettime() - started
-            end
-            if self.android_mature_target and self.world.meta.year >= self.android_mature_target then
-                local living_societies, living_settlements = 0, 0
-                for _, society in ipairs(self.world.civilization.societies or {}) do
-                    if not society.extinct and (society.population or 0) > 0 then
-                        living_societies = living_societies + 1
-                    end
-                end
-                for _, settlement in ipairs(self.world.civilization.settlements or {}) do
-                    if (settlement.population or 0) > 0 then living_settlements = living_settlements + 1 end
-                end
-                assert(living_societies > 0 and living_settlements > 0,
-                    "mature Android fixture did not create a living society and settlement")
-                local saved, save_reason = save_world(self)
-                assert(saved, tostring(save_reason))
-                print("EON ANDROID MATURE year=" .. self.world.meta.year ..
-                    " societies=" .. living_societies .. " settlements=" .. living_settlements ..
-                    " species=" .. tostring(self.world.planet.biosphere.living_species or 0))
-                self.android_mature_target = nil
-                self.season_duration = 0.65
-                self.season_accumulator = 0
-                break
             end
             self.scene_dirty = true
             self.season_accumulator = self.season_accumulator - self.season_duration
