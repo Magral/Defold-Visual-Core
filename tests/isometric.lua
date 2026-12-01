@@ -28,7 +28,7 @@ assert(not iso.diamond_contains(x + 33, y, x, y, 64, 32),
 assert(not iso.diamond_contains(x, y + 17, x, y, 64, 32))
 
 local items = {
-    { id = "front", tile_x = 3, tile_y = 2 },
+    { id = "front", tile_x = 3, tile_y = 2, order = 3 },
     { id = "back", tile_x = 0, tile_y = 1 },
     { id = "same-depth-late", tile_x = 4, tile_y = 1, order = 2 },
     { id = "same-depth-early", tile_x = 2, tile_y = 3, order = 1 },
@@ -44,6 +44,7 @@ assert(sorted[5].id == "front")
 assert(items[1].id == "front", "sorting must not mutate the input list")
 
 assert(not pcall(iso.project, 1, 2, 0, 32))
+assert(not pcall(iso.project, 1, 2, 64, 32, false, 0, 0))
 assert(not pcall(iso.unproject, 1, 2, 64, -1))
 assert(not pcall(iso.diamond_contains, 0, 0, 0, 0, 0, 32))
 assert(not pcall(iso.sort, { { tile_x = 1 } }))
