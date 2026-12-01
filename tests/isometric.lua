@@ -32,7 +32,7 @@ local down_x, down_y = iso.project_down(3, 5, 64, 32, 100, 200, 7)
 assert(near(down_x, 36) and near(down_y, 321),
     "downward-Y projection must preserve origin and upward elevation")
 local arcane_x, arcane_y = iso.project_down(3, 5, 64, 32, 480, 320)
-assert(near(arcane_x, 448) and near(arcane_y, 448),
+assert(near(arcane_x, 416) and near(arcane_y, 448),
     "Arcane Genome tile spacing must match tile*0.5 by tile*0.25")
 local shattered_x, shattered_y = iso.project_down(3, 5, 64, 32)
 assert(near(shattered_x, -64) and near(shattered_y, 128),
