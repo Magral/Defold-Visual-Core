@@ -2,6 +2,7 @@ local Random = require "visual_core.random"
 local Noise = require "visual_core.noise"
 local Color = require "visual_core.color"
 local Raster = require "visual_core.raster"
+local DynamicTexture = require "visual_core.dynamic_texture"
 
 local function near(actual, expected, tolerance)
     assert(math.abs(actual - expected) <= (tolerance or 1e-8),
@@ -63,11 +64,29 @@ near(premultiplied.r, 0.5)
 near(premultiplied.g, 0.25)
 near(Color.unpremultiply(premultiplied).g, 0.5)
 near(Color.luminance(Color.new(1, 1, 1)), 1)
+assert(not pcall(Color.mix, { r = 2, g = 0, b = 0 }, red, 0.5))
 local gradient = Color.gradient({
     { at = 0, color = Color.new(0, 0, 0) },
     { at = 1, color = Color.new(1, 1, 1) },
 }, 0.25)
 near(gradient.r, 0.25)
+
+local fit_scale, fit_y, fit_x_offset, fit_y_offset, fit_width, fit_height =
+    require("visual_core.screen_layout").fit(100, 100, 200, 100, "contain")
+near(fit_scale, 1)
+near(fit_y, 1)
+near(fit_x_offset, 50)
+near(fit_y_offset, 0)
+near(fit_width, 100)
+near(fit_height, 100)
+local stretched_x, stretched_y = require("visual_core.screen_layout").fit(100, 100, 200, 100, "stretch")
+near(stretched_x, 2)
+near(stretched_y, 1)
+assert(not pcall(require("visual_core.screen_layout").fit, 0, 100, 200, 100))
+
+near(require("visual_core.animation").smoothstep(0, 1, 0.5), 0.5)
+near(require("visual_core.animation").damp(0, 10, 2, 0), 0)
+near(require("visual_core.animation").damp(0, 10, 2, 100), 10, 1e-8)
 
 local straight = string.char(200, 100, 50, 128)
 local premultiplied_bytes = Raster.premultiply(straight, 1, 1)
@@ -94,5 +113,30 @@ local left, top, width, height = Raster.alpha_bounds(
     string.char(0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 255),
     4, 1)
 assert(left == 1 and top == 0 and width == 3 and height == 1)
+
+local previous_gui = gui
+local calls = {}
+gui = {
+    new_texture = function(name, width, height, format, pixels, premultiplied)
+        calls[#calls + 1] = { "new", name, width, height, format, pixels, premultiplied }
+        return true
+    end,
+    set_texture_data = function(name, width, height, format, pixels, premultiplied)
+        calls[#calls + 1] = { "update", name, width, height, format, pixels, premultiplied }
+        return true
+    end,
+}
+local texture = DynamicTexture.new("test_texture", 1, 1)
+assert(DynamicTexture.upload(texture, background, "revision-1"))
+assert(DynamicTexture.is_ready(texture) and #calls == 1 and calls[1][1] == "new")
+assert(not DynamicTexture.upload(texture, background, "revision-1") and #calls == 1)
+assert(DynamicTexture.upload(texture, foreground, "revision-2"))
+assert(#calls == 2 and calls[2][1] == "update")
+DynamicTexture.invalidate(texture)
+assert(not DynamicTexture.is_ready(texture))
+assert(DynamicTexture.upload(texture, background, "revision-1"))
+assert(#calls == 3 and calls[3][1] == "new")
+assert(not pcall(DynamicTexture.new, "bad", 0, 1))
+gui = previous_gui
 
 print("Visual Core universal foundation tests passed")
