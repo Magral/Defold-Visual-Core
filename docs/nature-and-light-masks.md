@@ -25,11 +25,11 @@ gui.new_texture("light_mask",128,128,"rgba",rgba,true)
 
 ## Органические материалы
 
-`membrane.material` создаёт полупрозрачную мембрану с краевым ободком и прожилками. `bioluminescence.material` создаёт пульсирующие световые пятна и волокна. Оба используют общий API:
+Единый `organic.material` поддерживает два варианта: `membrane` создаёт полупрозрачную мембрану с краевым ободком и прожилками, а `bioluminescence` — пульсирующие световые пятна и волокна. Оба используют общий API:
 
 ```lua
 local effects=require "visual_core.effects"
-effects.apply(node,"bioluminescence",0,0.8,2,42)
+effects.apply(node,"organic",0,0.8,3,42)
 -- В update:
 effects.update(node,elapsed,0.8,2,42)
 ```

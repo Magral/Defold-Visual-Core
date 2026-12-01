@@ -21,5 +21,4 @@ materials { name: "fog" material: "/visual_core/materials/fog.material" }
 materials { name: "dissolve" material: "/visual_core/materials/dissolve.material" }
 materials { name: "magic_circle" material: "/visual_core/materials/magic_circle.material" }
 materials { name: "cracks" material: "/visual_core/materials/cracks.material" }
-materials { name: "membrane" material: "/visual_core/materials/membrane.material" }
-materials { name: "bioluminescence" material: "/visual_core/materials/bioluminescence.material" }
+materials { name: "organic" material: "/visual_core/materials/organic.material" }

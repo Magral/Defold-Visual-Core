@@ -114,7 +114,11 @@ local function show(self)
     gui.set_enabled(self.less_text, mode[3] ~= nil)
     gui.set_enabled(self.more_text, mode[3] ~= nil)
     if self.enabled and kind == "shader" then
-        effects.apply(self.shader, key, 0, self.strength, limits.detail, self.seed)
+        local material, detail = key, limits.detail
+        if key == "membrane" or key == "bioluminescence" then
+            material, detail = "organic", key == "membrane" and 1 or 3
+        end
+        effects.apply(self.shader, material, 0, self.strength, detail, self.seed)
     elseif self.enabled and kind == "raster" then
         local rgba, w, h = raster.render(key, self.seed, self.strength)
         if self.has_raster then gui.delete_texture("catalog_raster") end
@@ -255,7 +259,10 @@ function update(self, dt)
     local mode = modes[self.selected]
     if self.enabled then
         if mode[4] == "shader" then
-            effects.update(self.shader, self.time, self.strength, self.limits.detail, self.seed)
+            local detail = self.limits.detail
+            if mode[1] == "membrane" then detail = 1
+            elseif mode[1] == "bioluminescence" then detail = 3 end
+            effects.update(self.shader, self.time, self.strength, detail, self.seed)
         elseif mode[1] == "geometry" then
             draw_ring(self)
         elseif mode[1] == "particles" then

@@ -158,4 +158,4 @@ GUI-материал `biome_surface` генерирует многослойну
 
 ## Растительность, минералы и световые маски
 
-`procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal` или `random`; палитры: `forest`, `desert`, `ice`, `alien`. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Материалы `membrane` и `bioluminescence` подключаются как обычные GUI-эффекты через `effects.apply/update`. [Подробности](nature-and-light-masks.md).
+`procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal` или `random`; палитры: `forest`, `desert`, `ice`, `alien`. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Единый GUI-материал `organic` поддерживает варианты `membrane` и `bioluminescence`; подключайте их через `effects.apply/update` с соответствующим именем эффекта. [Подробности](nature-and-light-masks.md).
