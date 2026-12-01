@@ -239,7 +239,8 @@ function M.rasterize(kind, seed, width, height, options)
     end
 
     local function draw_footprints()
-        local cx, cy = width * 0.5, height * 0.5
+        local cx = width * (0.46 + random(rng) * 0.08)
+        local cy = height * (0.46 + random(rng) * 0.08)
         local angle = (random(rng) - 0.5) * 0.55
         draw_footprint(cx - 4.2, cy - 3.8, angle, 1.0)
         draw_footprint(cx + 4.5, cy + 4.1, angle + 0.08, 0.88)
