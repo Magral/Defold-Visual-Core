@@ -75,7 +75,7 @@ async function main() {
         pageTwo.catch(()=>{});
         await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await pageTwo;
-        const pageThree=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED outline'),timeout:5000});
+        const pageThree=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED glow'),timeout:5000});
         pageThree.catch(()=>{});
         await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-104)/640},delay:180});
         await pageThree;
