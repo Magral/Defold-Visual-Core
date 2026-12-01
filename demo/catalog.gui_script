@@ -2,6 +2,7 @@ local animation = require "visual_core.animation"
 local effects = require "visual_core.effects"
 local geometry = require "visual_core.geometry"
 local particles = require "visual_core.particles"
+local pools = require "visual_core.gui_pool"
 local quality = require "visual_core.quality"
 local stats = require "visual_core.frame_stats"
 local raster = require "demo.raster"
@@ -70,7 +71,7 @@ local function show(self)
     for i, tab in ipairs(self.tabs) do
         gui.set_color(tab, i == self.selected and accent or panel)
     end
-    for _, node in ipairs(self.marks) do gui.set_enabled(node, false) end
+    pools.finish(self.mark_pool)
     gui.set_enabled(self.shader, self.enabled and kind == "shader")
     gui.set_enabled(self.raster, self.enabled and kind == "raster")
     gui.set_enabled(self.overlay, limits.vignette)
@@ -106,7 +107,12 @@ end
 function init(self)
     msg.post(".", "acquire_input_focus")
     self.selected, self.profile, self.seed, self.strength = 1, 2, 42, 0.65
-    self.enabled, self.buttons, self.tabs, self.marks, self.vertices = true, {}, {}, {}, {}
+    self.enabled, self.buttons, self.tabs, self.vertices = true, {}, {}, {}
+    self.mark_pool = pools.new(function()
+        local node = box(center_x, center_y, 4, 4, foreground, "art")
+        gui.set_enabled(node, false)
+        return node
+    end, quality.profile("high").particles)
     box(480, 320, 960, 640, vmath.vector4(0.021, 0.042, 0.072, 1), "background")
     box(center_x, center_y, 604, 432, panel, "background")
     label(44, 598, "DEFOLD VISUAL CORE", foreground)
@@ -120,9 +126,6 @@ function init(self)
     gui.set_texture(self.shader, "quad")
     gui.set_texture(self.overlay, "quad")
     effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
-    for i = 1, quality.profile("high").particles do
-        self.marks[i] = box(center_x, center_y, 4, 4, foreground, "art")
-    end
     for i, mode in ipairs(modes) do
         self.tabs[i] = button(self, 786, 548 - (i - 1) * 28, 234, 26, mode[2], function()
             select_mode(self, i)
@@ -167,17 +170,20 @@ local function draw_ring(self)
     local n = self.limits.segments
     local vertices = geometry.ring(self.vertices, n, 126, self.strength * 0.34, self.time * 2)
     for i = 1, n do
-        local first, next_index = 2 * i - 1, 2 * (i % n) + 1
-        local x, y = vertices[first], vertices[first + 1]
-        local nx, ny = vertices[next_index], vertices[next_index + 1]
-        local dx, dy = nx - x, ny - y
-        local node = self.marks[i]
-        gui.set_enabled(node, true)
-        gui.set_color(node, foreground)
-        gui.set_position(node, vmath.vector3(center_x + (x + nx) / 2, center_y + (y + ny) / 2, 0))
-        gui.set_size(node, vmath.vector3(math.sqrt(dx * dx + dy * dy) + 1, 3, 0))
-        gui.set_rotation(node, vmath.vector3(0, 0, math.deg(math.atan2(dy, dx))))
+        local slot = pools.take(self.mark_pool)
+        if slot then
+            local first, next_index = 2 * i - 1, 2 * (i % n) + 1
+            local x, y = vertices[first], vertices[first + 1]
+            local nx, ny = vertices[next_index], vertices[next_index + 1]
+            local dx, dy = nx - x, ny - y
+            local node = slot.node
+            gui.set_color(node, foreground)
+            gui.set_position(node, vmath.vector3(center_x + (x + nx) / 2, center_y + (y + ny) / 2, 0))
+            gui.set_size(node, vmath.vector3(math.sqrt(dx * dx + dy * dy) + 1, 3, 0))
+            gui.set_rotation(node, vmath.vector3(0, 0, math.deg(math.atan2(dy, dx))))
+        end
     end
+    pools.finish(self.mark_pool)
 end
 
 local function draw_particles(self, dt)
@@ -188,16 +194,17 @@ local function draw_particles(self, dt)
         self.burst_age = 1.6
     end
     particles.update(state, dt)
-    for i = 1, state.capacity do
-        local node, p = self.marks[i], state.particles[i]
-        gui.set_enabled(node, i <= state.count)
-        if i <= state.count then
+    for i = 1, state.count do
+        local slot = pools.take(self.mark_pool)
+        if slot then
+            local node, p = slot.node, state.particles[i]
             gui.set_position(node, vmath.vector3(p.x, p.y, 0))
             gui.set_size(node, vmath.vector3(5, 5, 0))
             gui.set_rotation(node, vmath.vector3())
             gui.set_color(node, vmath.vector4(0.37, 0.91, 0.80, 1 - p.age / p.life))
         end
     end
+    pools.finish(self.mark_pool)
 end
 
 function update(self, dt)
