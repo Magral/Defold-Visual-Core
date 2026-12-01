@@ -54,6 +54,7 @@ local modes = {
     { "spores", "Bioluminescent drifting spores", "Density", "weather" },
     { "aquatic", "Kelp and coral ecosystem", "Current", "raster" },
     { "aurora", "Animated aurora curtains", "Intensity", "shader" },
+    { "vegetation_field", "Procedural vegetation field", "Density", "raster" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }

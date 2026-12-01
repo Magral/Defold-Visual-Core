@@ -34,6 +34,7 @@ jobs:
           lua5.1 tests/weather.lua
           lua5.1 tests/atmosphere_texture.lua
           lua5.1 tests/vegetation_motion.lua
+          lua5.1 tests/vegetation_field.lua
 
   platforms:
     name: Defold 1.14.1 / ${{ matrix.platform }}

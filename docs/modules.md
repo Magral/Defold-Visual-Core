@@ -158,7 +158,7 @@ GUI-материал `biome_surface` генерирует многослойну
 
 ## Растительность, минералы и световые маски
 
-`procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal` или `random`; палитры: `forest`, `desert`, `ice`, `alien`. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Единый GUI-материал `organic` поддерживает варианты `membrane` и `bioluminescence`; подключайте их через `effects.apply/update` с соответствующим именем эффекта. [Подробности](nature-and-light-masks.md).
+`procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal`, `kelp`, `coral` или `random`; палитры: `forest`, `desert`, `ice`, `alien`, `ocean`. `vegetation_field.generate(seed, width, height, options)` размещает до 512 растений детерминированно, с настройками кластеризации, минимальной дистанции, масштаба, видов и безопасного отступа. Возвращает массив размещений и фактическое количество; при слишком плотной раскладке количество может быть ниже запрошенного. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Единый GUI-материал `organic` поддерживает варианты `membrane` и `bioluminescence`; подключайте их через `effects.apply/update` с соответствующим именем эффекта. [Подробности](nature-and-light-masks.md).
 
 ## Динамические текстурные атласы
 
@@ -177,3 +177,21 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Полярное сияние
 
 Материал `atmosphere` поддерживает режим северного сияния при `detail = 4`. Используйте `effects.apply(node, "atmosphere", time, strength, 4, seed)`; при детализации 1–3 сохраняется обычный планетарный диск и атмосферный ореол. Режим использует тот же GUI-слот и не увеличивает число зарегистрированных материалов.
+
+
+Пример генерации лесной поляны:
+
+```lua
+local field=require "visual_core.vegetation_field"
+local plants,count=field.generate(world_seed,640,360,{
+    count=90,margin=24,min_distance=14,cluster=0.65,
+    scale_min=0.7,scale_max=1.35,
+    kinds={"tree","fern","mushroom","crystal"},
+})
+for _,plant in ipairs(plants) do
+    local sprite=require("visual_core.procedural_nature").rasterize(
+        plant.kind,world_seed+plant.id,32,40,{palette="forest"})
+    -- Разместите sprite с нижней точкой в plant.x / plant.y.
+    -- plant.rotation задаётся в градусах, plant.phase — для движения ветром.
+end
+```

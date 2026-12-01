@@ -8,6 +8,7 @@ local light_mask = require "visual_core.light_mask"
 local weather = require "visual_core.weather"
 local atmosphere = require "visual_core.atmosphere_texture"
 local vegetation = require "visual_core.vegetation_motion"
+local vegetation_field = require "visual_core.vegetation_field"
 
 local function near(actual, expected)
     assert(math.abs(actual - expected) < 1e-8, tostring(actual) .. " vs " .. tostring(expected))
@@ -67,5 +68,7 @@ local sway,tilt=vegetation.sway(1.5,0.7,0.8,0.2)
 assert(type(sway)=="number" and type(tilt)=="number")
 local chain,angles=vegetation.chain(2.1,0.8,0.7,8,0.4,1.1)
 assert(#chain==8 and #angles==8)
+local field,field_count=vegetation_field.generate(42,128,96,{count=12,min_distance=8})
+assert(#field==12 and field_count==12)
 
 print("Visual Core Lua tests passed")

@@ -6,6 +6,7 @@ local textures = require "visual_core.procedural_texture"
 local cache = require "visual_core.texture_cache"
 local outline = require "visual_core.procedural_outline"
 local nature = require "visual_core.procedural_nature"
+local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
 local texture_atlas = require "visual_core.texture_atlas"
 local atmosphere = require "visual_core.atmosphere_texture"
@@ -55,6 +56,41 @@ function M.render(mode, seed, strength)
     elseif mode == "clouds" then
         local style=({"day","sunset","storm","alien","ice"})[seed%5+1]
         return atmosphere.generate(160,96,seed,style,0.35+strength*1.35)
+    elseif mode == "vegetation_field" then
+        local width,height=160,128
+        local pixels={}
+        local clear=string.char(0,0,0,0)
+        for i=1,width*height do pixels[i]=clear end
+        local placements=vegetation_field.generate(seed,width,height,{
+            count=26,margin=22,min_distance=9,cluster=0.72,
+            scale_min=0.72,scale_max=1.42,
+            kinds={"tree","fern","mushroom","crystal","kelp","coral"},
+        })
+        table.sort(placements,function(a,b)
+            if a.y~=b.y then return a.y<b.y end
+            return a.x<b.x
+        end)
+        local function blit(source,sw,sh,ox,oy)
+            for y=0,sh-1 do
+                for x=0,sw-1 do
+                    local source_index=(y*sw+x)*4+1
+                    if source:byte(source_index+3)>0 then
+                        local dx,dy=ox+x,oy+y
+                        if dx>=0 and dx<width and dy>=0 and dy<height then
+                            pixels[dy*width+dx+1]=source:sub(source_index,source_index+3)
+                        end
+                    end
+                end
+            end
+        end
+        for _,plant in ipairs(placements) do
+            local palette=(plant.kind=="kelp" or plant.kind=="coral") and "ocean" or
+                ({"forest","desert","ice","alien"})[(seed+plant.id)%4+1]
+            local sw,sh=math.floor(24*plant.scale),math.floor(34*plant.scale)
+            local sprite,w,h=nature.rasterize(plant.kind,seed+plant.id*17,sw,sh,{palette=palette})
+            blit(sprite,w,h,math.floor(plant.x-w/2),math.floor(plant.y-h))
+        end
+        return table.concat(pixels),width,height
     elseif mode == "aquatic" then
         local kelp,kw,kh=nature.rasterize("kelp",seed,64,96,{palette="ocean"})
         local coral,cw,ch=nature.rasterize("coral",seed+1,64,96,{palette="ocean"})
