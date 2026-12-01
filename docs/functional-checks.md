@@ -23,6 +23,9 @@ lua5.1 tests/camera_fx.lua
 lua5.1 tests/procedural_nature.lua
 lua5.1 tests/light_mask.lua
 lua5.1 tests/texture_atlas.lua
+lua5.1 tests/weather.lua
+lua5.1 tests/atmosphere_texture.lua
+lua5.1 tests/vegetation_motion.lua
 ```
 
 Используйте Bob **1.14.1** и JDK **25** для сборки. APK, создаваемые CI для проверки упаковки, остаются временными артефактами заданий и не публикуются.

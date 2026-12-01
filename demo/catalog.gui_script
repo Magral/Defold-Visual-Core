@@ -112,6 +112,8 @@ local function show(self)
     self.camera_cycle = -1
     for _, node in ipairs(self.camera_nodes) do gui.set_enabled(node, self.enabled and key=="camera") end
     pools.finish(self.mark_pool)
+    gui.set_position(self.raster,vmath.vector3(center_x,center_y,0))
+    gui.set_rotation(self.raster,vmath.vector3())
     gui.set_enabled(self.shader, self.enabled and kind == "shader")
     gui.set_enabled(self.raster, self.enabled and kind == "raster")
     gui.set_enabled(self.overlay, limits.vignette)
@@ -257,10 +259,11 @@ local weather_colors = {
 local function draw_weather(self,dt)
     local state=self.weather_state
     if not state then return end
-    local wind=state.kind=="sandstorm" and 115 or 42
+    local wind=state.kind=="sandstorm" and (55+110*self.strength) or (12+58*self.strength)
     weather.update(state,dt,wind)
     local base=weather_colors[state.kind]
-    for i=1,state.count do
+    local visible=math.max(1,math.floor(state.count*(0.2+0.8*self.strength)))
+    for i=1,visible do
         local p=state.particles[i]
         local slot=pools.take(self.mark_pool)
         if slot then
