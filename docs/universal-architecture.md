@@ -44,6 +44,6 @@ Visual Core — общий набор переиспользуемых техн�
 - `noise.lua`: value, fBm, ridged, cellular noise и domain warping.
 - `color.lua`: нормализованный RGBA, смешивание, палитры, hex и premultiplied alpha.
 - `raster.lua`: premultiply/unpremultiply, source-over композиция, nearest-neighbour scaling, crop и alpha bounds.
-- `dynamic_texture.lua`: единый жизненный цикл Defold GUI-текстур с обновлением только при изменении revision.
+- `dynamic_texture.lua`: единый жизненный цикл Defold GUI-текстур с обновлением только при изменении revision; invalidation не теряет факт создания ресурса и не пытается повторно создать texture name.
 
 Примеры вызова и контрактов находятся в [каталоге модулей](modules.md).
