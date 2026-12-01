@@ -150,3 +150,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Процедурные текстуры и кэш
 
 `procedural_texture.generate(width, height, seed, options)` возвращает три RGBA-строки: цвет, tangent-space normal map и высоту. Размеры 2–512, параметры `style`, `cells`, `octaves`, `strength`. `texture_cache.new(max_entries, max_bytes)` создаёт независимый LRU-кэш; `get`, `put`, `remove`, `clear` работают с CPU-данными. [Подробности](procedural-textures.md).
+
+## Огонь, дым, туман и растворение
+
+Материалы `fire`, `smoke`, `fog` и `dissolve` используют общий вызов `effects.apply/update`. Огонь и дым поднимаются по UV, туман смещает слои шума горизонтально, dissolve меняет порог шума по мере прогресса. Все эффекты возвращают предумноженную альфу и не требуют текстур. Параметр `time` для dissolve трактуется как время анимации, а не как абсолютный прогресс. См. [примеры](procedural-effects.md).

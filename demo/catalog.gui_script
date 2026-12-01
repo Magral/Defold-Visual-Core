@@ -15,6 +15,10 @@ local modes = {
     { "slash", "Energy slash", "Arc", "shader" },
     { "lightning", "Electric discharge", "Power", "shader" },
     { "biome_surface", "Procedural biome surface", "Layers", "shader" },
+    { "fire", "Procedural fire", "Heat", "shader" },
+    { "smoke", "Rising smoke", "Density", "shader" },
+    { "fog", "Moving ground fog", "Mist", "shader" },
+    { "dissolve", "Dissolve transition", "Dissolve", "shader" },
     { "geometry", "Generated geometry", "Amplitude" },
     { "particles", "Particle burst", "Velocity" },
     { "animation", "Looping animation", "Period" },
@@ -126,7 +130,7 @@ function init(self)
     gui.set_texture(self.overlay, "quad")
     effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
     for i, mode in ipairs(modes) do
-        self.tabs[i] = button(self, 786, 548 - (i - 1) * 25, 234, 23, mode[2], function()
+        self.tabs[i] = button(self, 786, 550 - (i - 1) * 20, 234, 18, mode[2], function()
             select_mode(self, i)
         end)
     end
