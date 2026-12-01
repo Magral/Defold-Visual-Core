@@ -8,7 +8,9 @@ for _,kind in ipairs({"tree","fern","mushroom","crystal","random"}) do
     for i=4,#a,4 do if a:byte(i)>0 then visible=true;break end end
     assert(visible,kind.." sprite is empty")
 end
-local _,_,_,palette=nature.rasterize("tree",42,64,80,{palette="ice"})
+local forest=nature.rasterize("tree",42,64,80,{palette="forest"})
+local ice=nature.rasterize("tree",42,64,80,{palette="ice"})
+assert(forest~=ice,"biome palettes should visibly differ")
 assert(not pcall(nature.rasterize,"unknown",1,32,32))
 assert(not pcall(nature.rasterize,"tree",1,8,32))
 assert(not pcall(nature.rasterize,"tree",1,32,32,{palette="unknown"}))

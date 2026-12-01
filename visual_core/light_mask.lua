@@ -36,15 +36,16 @@ function M.generate(width,height,options)
             dx=dx*aspect
             local distance=math.sqrt(dx*dx+dy*dy)
             local edge=1-smooth(radius-softness*radius,radius,distance)
-            local center=smooth(inner*radius,math.max(inner*radius+0.0001,inner*radius+softness*radius),distance)
             local alpha
             if kind=="ring" then
                 local ring_radius=options.ring_radius or 0.62
                 local thickness=options.thickness or 0.08
                 assert(finite(ring_radius) and finite(thickness) and ring_radius>0 and ring_radius<=1 and thickness>0 and thickness<1,"invalid ring")
-                alpha=(1-smooth(thickness*0.5,thickness,distance-math.abs(ring_radius*radius-distance)))*edge
+                local ring_distance=math.abs(distance-ring_radius*radius)
+                alpha=1-smooth(thickness*radius*0.5,thickness*radius,ring_distance)
             else
-                alpha=edge*center*math.pow(clamp(1-distance/radius,0,1),falloff)
+                local radial=1-smooth(inner*radius,radius,distance)
+                alpha=math.pow(clamp(radial,0,1),falloff)
                 if kind=="cone" and distance>0.00001 then
                     local dot=(dx*math.cos(direction)+dy*math.sin(direction))/distance
                     local cutoff=math.cos(angle*0.5)
