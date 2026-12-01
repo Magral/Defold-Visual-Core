@@ -54,7 +54,7 @@ function M.render(mode, seed, strength)
         return mode == "outline" and edge or halo, out_w, out_h
     elseif mode == "clouds" then
         local style=({"day","sunset","storm","alien","ice"})[seed%5+1]
-        return atmosphere.generate(160,96,seed,style)
+        return atmosphere.generate(160,96,seed,style,0.35+strength*1.35)
     elseif mode == "vegetation" then
         local palette=({"forest","desert","ice","alien"})[seed%4+1]
         return nature.rasterize("fern",seed,96,96,{palette=palette})

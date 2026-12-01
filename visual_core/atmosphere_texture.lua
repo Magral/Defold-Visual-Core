@@ -18,7 +18,9 @@ local function random(state)
     state.seed=state.seed*48271%2147483647
     return state.seed/2147483647
 end
-function M.generate(width,height,seed,style)
+function M.generate(width,height,seed,style,density_scale)
+    density_scale=density_scale or 1
+    assert(finite(density_scale) and density_scale>=0 and density_scale<=2,"cloud density must be 0..2")
     assert(integer(width,16,256) and integer(height,16,256),"cloud texture dimensions must be 16..256")
     assert(integer(seed,-2147483648,2147483647),"invalid cloud seed")
     style=style or "day"

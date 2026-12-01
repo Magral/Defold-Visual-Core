@@ -11,6 +11,8 @@ for _,style in ipairs({"day","sunset","storm","alien","ice"}) do
     assert(visible and transparent,"cloud field needs cloud and clear sky")
 end
 assert(atmosphere.generate(64,40,42,"day")~=atmosphere.generate(64,40,42,"storm"))
+assert(atmosphere.generate(64,40,42,"day",0.5)~=atmosphere.generate(64,40,42,"day",1.5))
+assert(not pcall(atmosphere.generate,64,40,42,"day",3))
 assert(not pcall(atmosphere.generate,8,40,1))
 assert(not pcall(atmosphere.generate,64,40,1,"unknown"))
 print("Atmosphere texture functional tests passed")
