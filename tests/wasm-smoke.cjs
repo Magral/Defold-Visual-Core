@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap']);
+            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap', 'isometric_grid']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);
@@ -102,6 +102,13 @@ async function main() {
         const paletteVariantPreview=await canvas.screenshot();
         assert(!paletteVariantPreview.equals(palettePreview),
             'Changing the palette variant should recolor the sprite');
+        const isometric=page.waitForEvent('console',{predicate:m=>m.text().includes('VCORE_SELECTED isometric_grid'),timeout:5000});
+        isometric.catch(()=>{});
+        await canvas.click({position:{x:bounds.width*858/960,y:bounds.height*(640-443)/640},delay:180});
+        await isometric;
+        const isometricPreview=await canvas.screenshot();
+        assert(!isometricPreview.equals(paletteVariantPreview),
+            'Isometric projection should produce a distinct tile-map preview');
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
         assert.deepEqual(errors, []);
         if (process.argv[3]) fs.writeFileSync(process.argv[3], after);

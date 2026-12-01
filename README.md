@@ -7,6 +7,7 @@
 | [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
 | [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
 | [palette_map.lua](visual_core/palette_map.lua) | Перекраска пиксельных спрайтов по палитре с сохранением прозрачности |
+| [isometric.lua](visual_core/isometric.lua) | Изометрическая проекция, выбор ромбов и сортировка объектов по глубине |
 | [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
 | [screen_layout.lua](visual_core/screen_layout.lua) | Адаптивные границы интерфейса с учётом Safe Area |
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
@@ -19,7 +20,7 @@
 
 ## Каталог эффектов
 
-Откройте корневой `game.project` в Defold 1.14.1 и запустите сцену. Справа выбираются эффекты и растровые генераторы, под предпросмотром меняются профиль, сид и параметры. Код библиотеки по-прежнему экспортируется из `visual_core/`.
+Откройте корневой `game.project` в Defold 1.14.1 и запустите сцену. Справа выбираются эффекты и растровые генераторы, под предпросмотром меняются профиль, сид и параметры. Каталог включает интерактивные примеры перекраски пиксельных персонажей и изометрической карты. Код библиотеки по-прежнему экспортируется из `visual_core/`.
 
 - [Подключение модулей](docs/modules.md)
 - [Аудит игр, источники и лицензии](docs/visual-audit.md)

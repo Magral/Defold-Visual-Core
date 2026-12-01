@@ -208,3 +208,16 @@ end
 `palette_map.remap(rgba, width, height, source_palette, target_palette)` возвращает `remapped_rgba, changed_pixels`. Обе палитры — массивы из 1–64 цветов с целочисленными каналами `r`, `g`, `b` в диапазоне 0–255. Цвет с индексом N в целевой палитре заменяет цвет N в исходной. Сопоставление точное; цвета, которых нет в исходной палитре, остаются без изменений. Исходная альфа каждого пикселя сохраняется, а полностью прозрачные пиксели не перекрашиваются. Дубликаты в исходной палитре и буферы с неверным размером отклоняются.
 
 Модуль подходит для цветовых вариантов одного пиксельного спрайта: редкости предметов, фракций, разновидностей противников и биомных расцветок. Сгенерированный RGBA-результат можно сохранить в текстурный кэш и передать в `gui.new_texture` или `gui.set_texture_data`.
+
+## Изометрическая сетка и порядок отрисовки
+
+`isometric.project(tile_x, tile_y, tile_width, tile_height, origin_x, origin_y, elevation)` переводит координаты сетки в экранные координаты. `isometric.unproject` выполняет обратное преобразование с учётом того же смещения высоты. Размеры тайла, начало координат и высота задаются в единицах GUI; ось Y направлена вверх, положительная высота поднимает точку. Начало координат и высота необязательны и по умолчанию равны нулю.
+
+`isometric.diamond_contains(screen_x, screen_y, center_x, center_y, tile_width, tile_height)` проверяет попадание точки в ромбовидную область тайла. `isometric.depth_key(tile_x, tile_y)` возвращает диагональную глубину. `isometric.sort(items)` возвращает новый массив в порядке от дальних опорных точек к ближним; каждому элементу нужны `tile_x` и `tile_y`, а необязательный `order` задаёт порядок объектов на одной диагонали. Исходный массив не изменяется, равные ключи сортируются стабильно.
+
+```lua
+local iso = require "visual_core.isometric"
+local screen_x, screen_y = iso.project(tile_x, tile_y, 64, 32, origin_x, origin_y, height)
+local tile_x, tile_y = iso.unproject(screen_x, screen_y, 64, 32, origin_x, origin_y, height)
+local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground anchors
+```
