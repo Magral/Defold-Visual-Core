@@ -159,3 +159,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Растительность, минералы и световые маски
 
 `procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal` или `random`; палитры: `forest`, `desert`, `ice`, `alien`. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Единый GUI-материал `organic` поддерживает варианты `membrane` и `bioluminescence`; подключайте их через `effects.apply/update` с соответствующим именем эффекта. [Подробности](nature-and-light-masks.md).
+
+## Динамические текстурные атласы
+
+`texture_atlas.pack(frames, max_width, max_height, padding)` принимает до 64 RGBA-кадров и возвращает `atlas_rgba, width, height, placements`. У каждого `placements[id]` есть пиксельные `x/y/width/height` и нормализованные UV `u0/v0/u1/v1`. Упаковка детерминирована, не вращает кадры и экструзирует крайние пиксели в padding. [API](texture-atlas.md).

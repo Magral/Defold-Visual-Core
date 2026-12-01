@@ -42,6 +42,7 @@ local modes = {
     { "light_mask", "Radial and cone light masks", "Shape", "raster" },
     { "membrane", "Translucent organic membrane", "Tension", "shader" },
     { "bioluminescence", "Bioluminescent organism", "Glow", "shader" },
+    { "texture_atlas", "Packed procedural sprite atlas", "Seed", "raster" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }

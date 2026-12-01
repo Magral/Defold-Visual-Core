@@ -22,6 +22,7 @@ lua5.1 tests/procedural_outline.lua
 lua5.1 tests/camera_fx.lua
 lua5.1 tests/procedural_nature.lua
 lua5.1 tests/light_mask.lua
+lua5.1 tests/texture_atlas.lua
 ```
 
 Используйте Bob **1.14.1** и JDK **25** для сборки. APK, создаваемые CI для проверки упаковки, остаются временными артефактами заданий и не публикуются.

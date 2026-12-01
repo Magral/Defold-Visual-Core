@@ -7,6 +7,7 @@ local cache = require "visual_core.texture_cache"
 local outline = require "visual_core.procedural_outline"
 local nature = require "visual_core.procedural_nature"
 local light_mask = require "visual_core.light_mask"
+local texture_atlas = require "visual_core.texture_atlas"
 local surface_cache = cache.new(4, 4 * 128 * 128 * 8)
 
 local M = {}
@@ -59,6 +60,14 @@ function M.render(mode, seed, strength)
         return light_mask.generate(128,128,{kind=kind,direction=0.3,angle=math.pi*0.72,
             radius=0.48,ring_radius=0.68,thickness=0.18,
             color={r=0.28,g=0.78,b=1.0}}),128,128
+    elseif mode == "texture_atlas" then
+        local frames={}
+        for _,kind in ipairs({"tree","fern","mushroom","crystal"}) do
+            local pixels,w,h=nature.rasterize(kind,seed,36,36,{palette="forest"})
+            frames[#frames+1]={id=kind,width=w,height=h,rgba=pixels}
+        end
+        local pixels,w,h=texture_atlas.pack(frames,96,96,2)
+        return pixels,w,h
     elseif mode == "planet" then
         return planet.rasterize({ forest, ocean, ocean, forest }, { color, color, color, color },
             seed, 192, 128, { r = 0.09, g = 0.22, b = 0.38 }, strength >= 0.5,
