@@ -51,7 +51,7 @@ async function main() {
             throw new Error('Catalog did not finish. Modes: ' + [...modes] + '. Errors: ' + errors, { cause: error });
         }
         assert.deepEqual([...modes], ['noise', 'water', 'tissue', 'atmosphere', 'impact', 'slash', 'lightning', 'biome_surface', 'fire', 'smoke', 'fog', 'dissolve',
-            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'shadow', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap', 'isometric_grid']);
+            'geometry', 'particles', 'animation', 'surface_texture', 'surface_normal', 'outline', 'glow', 'magic_circle', 'cracks', 'camera', 'flora', 'crystal', 'light_mask', 'shadow', 'membrane', 'bioluminescence', 'texture_atlas', 'clouds', 'vegetation', 'caustics', 'rain', 'snow', 'sandstorm', 'spores', 'aquatic', 'aurora', 'vegetation_field', 'palette_swap', 'isometric_grid', 'decals']);
         const canvas = page.locator('canvas').first();
         const bounds = await canvas.boundingBox();
         assert(bounds);

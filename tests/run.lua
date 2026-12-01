@@ -53,7 +53,7 @@ assert(quality.profile("high",{aurora=false}).aurora==false)
 assert(not pcall(quality.profile, "unknown"))
 
 
-for _, mode in ipairs({ "flora", "crystal", "light_mask", "shadow", "texture_atlas", "clouds", "vegetation", "aquatic", "vegetation_field" }) do
+for _, mode in ipairs({ "flora", "crystal", "light_mask", "shadow", "decals", "texture_atlas", "clouds", "vegetation", "aquatic", "vegetation_field" }) do
     local pixels, w, h = raster.render(mode, 42, 0.65)
     assert(w > 0 and h > 0 and #pixels == w * h * 4, mode)
     assert(pixels == raster.render(mode, 42, 0.65), mode .. " is not deterministic")

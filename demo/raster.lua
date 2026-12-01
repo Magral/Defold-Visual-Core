@@ -5,6 +5,7 @@ local nature = require "visual_core.procedural_nature"
 local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
 local shadow = require "visual_core.shadow"
+local decals = require "visual_core.procedural_decal"
 local texture_atlas = require "visual_core.texture_atlas"
 local palette_map = require "visual_core.palette_map"
 local isometric = require "visual_core.isometric"
@@ -333,6 +334,17 @@ function M.render(mode, seed, strength)
         end
         return table.concat(pixels), width, height
     end
+    elseif mode == "decals" then
+        local frames = {}
+        local kinds = { "crack", "rune", "scorch", "moss", "puddle", "footprints" }
+        local palettes = { "stone", "arcane", "soil", "forest", "ice", "organic" }
+        for index, kind in ipairs(kinds) do
+            local rgba, w, h = decals.rasterize(kind, seed + index * 17, 32, 32, {
+                palette = palettes[index], detail = 3,
+            })
+            frames[#frames + 1] = { id = kind, width = w, height = h, rgba = rgba }
+        end
+        return texture_atlas.pack(frames, 128, 96, 2)
     error("unknown raster effect " .. tostring(mode))
 end
 
