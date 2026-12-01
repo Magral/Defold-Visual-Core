@@ -51,7 +51,7 @@ function M.generate(width, height, rgba, options)
     options = options or {}
     local outline_width = options.outline_width == nil and 3 or options.outline_width
     local glow_radius = options.glow_radius == nil and 18 or options.glow_radius
-    local padding = options.padding == nil and math.max(outline_width, glow_radius) or options.padding
+    local padding = options.padding == nil and math.ceil(math.max(outline_width, glow_radius)) or options.padding
     local glow_strength = options.glow_strength == nil and 0.7 or options.glow_strength
     local glow_falloff = options.glow_falloff == nil and math.max(1, glow_radius * 0.38) or options.glow_falloff
     local threshold = options.alpha_threshold == nil and 1 or options.alpha_threshold

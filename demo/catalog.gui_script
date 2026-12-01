@@ -132,7 +132,7 @@ function init(self)
     gui.set_texture(self.overlay, "quad")
     effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
     for i, mode in ipairs(modes) do
-        self.tabs[i] = button(self, 786, 550 - (i - 1) * 20, 234, 18, mode[2], function()
+        self.tabs[i] = button(self, 786, 560 - (i - 1) * 17, 234, 17, mode[2], function()
             select_mode(self, i)
         end)
     end
