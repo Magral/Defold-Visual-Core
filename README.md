@@ -8,6 +8,7 @@
 | [procedural_identity.lua](visual_core/procedural_identity.lua) | Детерминированная палитра биомов из сида и климата |
 | [species_portrait.lua](visual_core/species_portrait.lua) | Портреты организмов из среды обитания и признаков |
 | [settlement_art.lua](visual_core/settlement_art.lua) | Иллюстрации поселений из биома, населения и технологической эпохи |
+| [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Динамическое освещение 2D-спрайтов через Light components Defold |
 
 [Каталог API](docs/modules.md) описывает форматы входных данных и подключение в Defold. Шейдеры и материалы можно добавлять как отдельные компоненты вместе с ресурсами, от которых они зависят. Текущее освещение планет вычисляется в Lua при генерации текстуры.
 
@@ -30,3 +31,8 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 - [Подключение модулей](docs/modules.md)
 - [Аудит игр, источники и лицензии](docs/visual-audit.md)
 - [Сборки и измерения производительности](docs/performance.md)
+
+
+## Динамическое 2D-освещение
+
+Материал `sprite_lit_2d` использует встроенную систему Light components Defold. Демонстрационная сцена `demo/light_preview.collection` показывает ambient, point и spot lighting; инструкция и ограничения описаны в [документации](docs/lighting-2d.md).

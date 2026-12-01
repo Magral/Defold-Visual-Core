@@ -101,3 +101,12 @@ local frames = frame_stats.new(180)
 frame_stats.push(frames, measured_frame_seconds)
 local fps, p95_ms, missed_60hz = frame_stats.report(frames)
 ```
+
+
+## Динамическое освещение 2D-спрайтов
+
+Материал `/visual_core/materials/sprite_lit_2d.material` подключает встроенный `/builtins/materials/lighting.glsl`. Назначьте его компоненту Sprite и добавьте в сцену Ambient Light, Point Light или Spot Light. Дополнительный render script и render target не нужны.
+
+Вершинный шейдер передаёт позицию спрайта в view space, а фрагментный рассчитывает ambient и Lambert diffuse для плоской нормали, направленной по +Z. В материале ограничено число одновременно вычисляемых направленных/точечных/spot источников: `MAX_LIGHT_COUNT = 4`. Ambient Light в этот лимит не входит.
+
+**Ограничения:** это базовое плоское освещение без normal map, теней, occlusion и specular. Точечные источники располагайте выше плоскости спрайтов по Z. Подробности и демонстрация — [2D lighting](lighting-2d.md).

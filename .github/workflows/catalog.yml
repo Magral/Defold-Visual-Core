@@ -57,6 +57,11 @@ jobs:
           "$RUNNER_TEMP/visual-tests/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/wasm-smoke.cjs \
             "$RUNNER_TEMP/catalog/DefoldVisualCore"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform wasm-web --architectures wasm-web \
+            --variant debug --archive --settings tests/light-preview.settings \
+            --bundle-output "$RUNNER_TEMP/light-preview" build bundle
+          NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/light-smoke.cjs \
+            "$RUNNER_TEMP/light-preview/DefoldVisualCore" "$RUNNER_TEMP/light-preview.png"
       - name: Validate the APK and ARM64 ELF
         if: matrix.platform == 'arm64-android'
         run: python3 tests/check_apk.py "$RUNNER_TEMP/catalog"
