@@ -1,5 +1,9 @@
 local M = {}
 
+local function finite(value)
+    return type(value) == "number" and value == value and math.abs(value) < math.huge
+end
+
 local function non_negative(value)
     if type(value) ~= "number" or value ~= value then
         return 0
@@ -11,10 +15,10 @@ end
 -- Returns scale_x, scale_y, offset_x, offset_y, rendered_width, rendered_height.
 -- "contain" preserves all content, "cover" fills the rectangle, "stretch" scales axes independently.
 function M.fit(reference_width, reference_height, available_width, available_height, mode)
-    assert(type(reference_width) == "number" and reference_width > 0
-        and type(reference_height) == "number" and reference_height > 0
-        and type(available_width) == "number" and available_width > 0
-        and type(available_height) == "number" and available_height > 0,
+    assert(finite(reference_width) and reference_width > 0
+        and finite(reference_height) and reference_height > 0
+        and finite(available_width) and available_width > 0
+        and finite(available_height) and available_height > 0,
         "layout dimensions must be positive")
     mode = mode or "contain"
     if mode == "stretch" then
