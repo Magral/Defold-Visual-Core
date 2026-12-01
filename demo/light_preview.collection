@@ -160,7 +160,7 @@ embedded_instances {
   data: "embedded_components {\n"
   "  id: \"sprite\"\n"
   "  type: \"sprite\"\n"
-  "  data: \"default_animation: \\\"green\\\"\\n"
+  "  data: \"default_animation: \\\"evolution\\\"\\n"
   "material: \\\"/visual_core/materials/sprite_lit_2d.material\\\"\\n"
   "size {\\n"
   "  x: 720.0\\n"
