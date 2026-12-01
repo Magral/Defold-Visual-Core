@@ -5,6 +5,9 @@ local quality = require "visual_core.quality"
 local raster = require "demo.raster"
 local nature = require "visual_core.procedural_nature"
 local light_mask = require "visual_core.light_mask"
+local weather = require "visual_core.weather"
+local atmosphere = require "visual_core.atmosphere_texture"
+local vegetation = require "visual_core.vegetation_motion"
 
 local function near(actual, expected)
     assert(math.abs(actual - expected) < 1e-8, tostring(actual) .. " vs " .. tostring(expected))
@@ -48,10 +51,18 @@ assert(not quality.profile("low").vignette and quality.profile("low", { vignette
 assert(not pcall(quality.profile, "unknown"))
 
 
-for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement", "flora", "crystal", "light_mask", "texture_atlas" }) do
+for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement", "flora", "crystal", "light_mask", "texture_atlas", "clouds", "vegetation" }) do
     local pixels, w, h = raster.render(mode, 42, 0.65)
     assert(w > 0 and h > 0 and #pixels == w * h * 4, mode)
     assert(pixels == raster.render(mode, 42, 0.65), mode .. " is not deterministic")
 end
+
+local rain=weather.new(9,"rain",16,600,428)
+weather.update(rain,0.1,40)
+assert(rain.count==16)
+local sky,sw,sh=atmosphere.generate(80,48,9,"storm")
+assert(#sky==sw*sh*4)
+local sway,tilt=vegetation.sway(1.5,0.7,0.8,0.2)
+assert(type(sway)=="number" and type(tilt)=="number")
 
 print("Visual Core Lua tests passed")

@@ -8,6 +8,7 @@ local outline = require "visual_core.procedural_outline"
 local nature = require "visual_core.procedural_nature"
 local light_mask = require "visual_core.light_mask"
 local texture_atlas = require "visual_core.texture_atlas"
+local atmosphere = require "visual_core.atmosphere_texture"
 local surface_cache = cache.new(4, 4 * 128 * 128 * 8)
 
 local M = {}
@@ -51,6 +52,12 @@ function M.render(mode, seed, strength)
             glow_color = { r = 0.08, g = 0.48, b = 1.0 },
         })
         return mode == "outline" and edge or halo, out_w, out_h
+    elseif mode == "clouds" then
+        local style=({"day","sunset","storm","alien","ice"})[seed%5+1]
+        return atmosphere.generate(160,96,seed,style)
+    elseif mode == "vegetation" then
+        local palette=({"forest","desert","ice","alien"})[seed%4+1]
+        return nature.rasterize("fern",seed,96,96,{palette=palette})
     elseif mode == "flora" or mode == "crystal" then
         local kind=mode=="crystal" and "crystal" or "random"
         local palette=({"forest","desert","ice","alien"})[seed%4+1]

@@ -163,3 +163,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Динамические текстурные атласы
 
 `texture_atlas.pack(frames, max_width, max_height, padding)` принимает до 64 RGBA-кадров и возвращает `atlas_rgba, width, height, placements`. У каждого `placements[id]` есть пиксельные `x/y/width/height` и нормализованные UV `u0/v0/u1/v1`. Упаковка детерминирована, не вращает кадры и экструзирует крайние пиксели в padding. [API](texture-atlas.md).
+
+## Погода, облака и растительность
+
+`weather.new(seed, kind, capacity, width, height)` создаёт ограниченный детерминированный набор частиц `rain`, `snow`, `sandstorm` или `spores`; `weather.update(state, dt, wind)` обновляет позиции с wrap-around. `atmosphere_texture.generate(width,height,seed,style)` возвращает RGBA облачного слоя (`day`, `sunset`, `storm`, `alien`, `ice`). `vegetation_motion.sway(time,wind,amplitude,phase,frequency)` возвращает боковое смещение и угол наклона стебля; `batch` рассчитывает группу стеблей. Эффект подводной каустики использует существующий материал `water` и не увеличивает число GUI-материалов. [Руководство](weather-and-nature.md).

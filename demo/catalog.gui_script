@@ -7,6 +7,8 @@ local quality = require "visual_core.quality"
 local raster = require "demo.raster"
 local camera_fx = require "visual_core.camera_fx"
 local parallax = require "visual_core.parallax"
+local weather = require "visual_core.weather"
+local vegetation = require "visual_core.vegetation_motion"
 
 local modes = {
     { "noise", "Procedural noise", "Scale", "shader" },
@@ -43,6 +45,13 @@ local modes = {
     { "membrane", "Translucent organic membrane", "Tension", "shader" },
     { "bioluminescence", "Bioluminescent organism", "Glow", "shader" },
     { "texture_atlas", "Packed procedural sprite atlas", "Seed", "raster" },
+    { "clouds", "Procedural cloud formations", "Weather", "raster" },
+    { "vegetation", "Wind-swaying fern", "Wind", "raster" },
+    { "caustics", "Animated underwater caustics", "Flow", "shader" },
+    { "rain", "Rainfall and wind", "Intensity", "weather" },
+    { "snow", "Falling snow", "Flakes", "weather" },
+    { "sandstorm", "Wind-driven sandstorm", "Gusts", "weather" },
+    { "spores", "Bioluminescent drifting spores", "Density", "weather" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
@@ -85,6 +94,8 @@ local function show(self)
     self.limits = limits
     self.time, self.burst_age = 0, 0
     self.particle_state = particles.new(self.seed, key == "particles" and limits.particles or 0)
+    self.weather_state = self.enabled and kind == "weather" and weather.new(self.seed,key,limits.particles,600,428) or nil
+    self.caustic_clock = 0
     self.page = math.floor((self.selected - 1) / PAGE_SIZE)
     for i, tab in ipairs(self.tabs) do
         local index = self.page * PAGE_SIZE + i
@@ -118,6 +129,8 @@ local function show(self)
         local material, detail = key, limits.detail
         if key == "membrane" or key == "bioluminescence" then
             material, detail = "organic", key == "membrane" and 1 or 3
+        elseif key == "caustics" then
+            material, detail = "water", 4
         end
         effects.apply(self.shader, material, 0, self.strength, detail, self.seed)
     elseif self.enabled and kind == "raster" then
@@ -234,6 +247,42 @@ local function draw_ring(self)
     pools.finish(self.mark_pool)
 end
 
+local weather_colors = {
+    rain = vmath.vector4(0.58,0.79,0.98,0.86),
+    snow = vmath.vector4(0.88,0.96,1.0,0.92),
+    sandstorm = vmath.vector4(0.91,0.67,0.38,0.82),
+    spores = vmath.vector4(0.48,1.0,0.73,0.9),
+}
+
+local function draw_weather(self,dt)
+    local state=self.weather_state
+    if not state then return end
+    local wind=state.kind=="sandstorm" and 115 or 42
+    weather.update(state,dt,wind)
+    local base=weather_colors[state.kind]
+    for i=1,state.count do
+        local p=state.particles[i]
+        local slot=pools.take(self.mark_pool)
+        if slot then
+            local node=slot.node
+            gui.set_position(node,vmath.vector3(center_x-300+p.x,center_y-214+p.y,0))
+            if state.kind=="rain" then
+                gui.set_size(node,vmath.vector3(p.length,p.size,0))
+                gui.set_rotation(node,vmath.vector3(0,0,math.deg(math.atan2(p.vy,p.vx))))
+            elseif state.kind=="sandstorm" then
+                gui.set_size(node,vmath.vector3(p.length,p.size,0))
+                gui.set_rotation(node,vmath.vector3(0,0,math.deg(math.atan2(p.vy,p.vx))))
+            else
+                gui.set_size(node,vmath.vector3(p.size,p.size,0))
+                gui.set_rotation(node,vmath.vector3())
+            end
+            local pulse=state.kind=="spores" and (0.55+0.45*math.sin(self.time*2.2+p.phase)) or 1
+            gui.set_color(node,vmath.vector4(base.x,base.y,base.z,base.w*p.alpha*pulse))
+        end
+    end
+    pools.finish(self.mark_pool)
+end
+
 local function draw_particles(self, dt)
     local state = self.particle_state
     self.burst_age = self.burst_age - dt
@@ -262,12 +311,19 @@ function update(self, dt)
         if mode[4] == "shader" then
             local detail = self.limits.detail
             if mode[1] == "membrane" then detail = 1
-            elseif mode[1] == "bioluminescence" then detail = 3 end
+            elseif mode[1] == "bioluminescence" then detail = 3
+            elseif mode[1] == "caustics" then detail = 4 end
             effects.update(self.shader, self.time, self.strength, detail, self.seed)
         elseif mode[1] == "geometry" then
             draw_ring(self)
         elseif mode[1] == "particles" then
             draw_particles(self, dt)
+        elseif mode[4] == "weather" then
+            draw_weather(self,dt)
+        elseif mode[1] == "vegetation" then
+            local offset,angle=vegetation.sway(self.time,0.8,self.strength,self.seed*0.07)
+            gui.set_position(self.raster,vmath.vector3(center_x+offset,center_y+angle*0.35,0))
+            gui.set_rotation(self.raster,vmath.vector3(0,0,angle))
         elseif mode[1] == "camera" then
             local cycle=math.floor(self.time/2)
             if cycle~=self.camera_cycle then
