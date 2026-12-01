@@ -30,9 +30,6 @@ void main()
         out_color = vec4(color * alpha, alpha);
         return;
     }
-    float time = effect_params.x;
-    float detail = effect_params.z;
-    float seed = effect_params.w;
     vec2 p = (uv - 0.5) * vec2(1.4, 1.0);
     float r = length(p);
     float disk = 1.0 - smoothstep(0.299, 0.303, r);
