@@ -49,7 +49,7 @@ function M.generate(width,height,options)
                 if kind=="cone" and distance>0.00001 then
                     local dot=(dx*math.cos(direction)+dy*math.sin(direction))/distance
                     local cutoff=math.cos(angle*0.5)
-                    alpha=alpha*(1-smooth(cutoff-softness,cutoff+softness,dot))
+                    alpha=alpha*smooth(cutoff-softness,cutoff+softness,dot)
                 end
             end
             alpha=clamp(alpha,0,1)
