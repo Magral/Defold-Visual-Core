@@ -31,7 +31,7 @@ function M.generate(width,height,seed,style,density_scale)
         clouds[i]={
             x=random(state)*width,y=height*(0.16+random(state)*0.64),
             rx=width*(0.035+random(state)*0.105),ry=height*(0.055+random(state)*0.17),
-            density=0.45+random(state)*0.65,
+            density=(0.45+random(state)*0.65)*density_scale,
         }
     end
     local pixels={}
