@@ -4,7 +4,7 @@
 
 ## Поверхность планеты и космос
 
-`planet_map.rasterize(regions, colors, seed, width, height, ocean_color, biome_layer, grid)` возвращает RGBA. Передавайте регионы строками с севера на юг и цвета в том же порядке. У региона требуется `biome`, а `elevation` и `temperature` влияют на рельеф и иней. Цвета задаются полями `r`, `g`, `b` в диапазоне от 0 до 1. `grid = { columns = ..., rows = ... }` задаёт размеры сетки. По умолчанию используется 16×8. При `biome_layer = true` включаются освещение рельефа, реки и облака.
+`planet_map.rasterize(regions, colors, seed, width, height, ocean_color, biome_layer, grid)` возвращает RGBA. Передавайте регионы строками с севера на юг и цвета в том же порядке. У региона требуется `biome`, а `elevation` и `temperature` влияют на рельеф и иней. Цвета задаются полями `r`, `g`, `b` в диапазоне от 0 до 1. `grid = { columns = ..., rows = ... }` задаёт размеры сетки. По умолчанию используется 16×8. Необязательный `options = { cloud_strength = 0..1 }` регулирует плотность облаков; значение по умолчанию `1` сохраняет прежний вывод. При `biome_layer = true` включаются освещение рельефа, реки и облака.
 
 `planet_map.space(seed)` создаёт звёздный фон. `planet_map.landscape(region, color, seed)` строит панораму. Панорама использует числовой `region.id` и строковый `region.biome`. Размеры этих текстур доступны как `SPACE_WIDTH` и `SPACE_HEIGHT`, `REGION_WIDTH` и `REGION_HEIGHT`.
 

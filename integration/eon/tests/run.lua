@@ -2274,6 +2274,29 @@ test("planet surface raster is deterministic, round and separates ocean from lan
     check(land_g > ocean_g, "land and ocean were not visually distinguished")
 end)
 
+test("planet surface cloud strength is optional and deterministic", function()
+    local PlanetMap = require "scripts.planet_map"
+    local regions, colors = {}, {}
+    for y = 1, 8 do
+        for x = 1, 16 do
+            local id = (y - 1) * 16 + x
+            regions[id] = { id = id, x = x, y = y, biome = "temperate_forest",
+                elevation = 0.66, temperature = 0.56 }
+            colors[id] = { r = 0.18, g = 0.54, b = 0.28 }
+        end
+    end
+    local ocean = { r = 0.04, g = 0.18, b = 0.42 }
+    local default = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true)
+    local explicit_default = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
+        { cloud_strength = 1 })
+    local reduced = PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
+        { cloud_strength = 0.24 })
+    check(default == explicit_default, "default cloud strength changed existing raster output")
+    check(reduced == PlanetMap.rasterize(regions, colors, 92813, 128, 64, ocean, true, nil,
+        { cloud_strength = 0.24 }), "reduced clouds changed for the same seed")
+    check(default ~= reduced, "cloud strength did not affect the planetary surface")
+end)
+
 
 test("chronicle presents ecological names instead of internal identifiers", function()
     local world = EON.WorldGen.generate(92341)
