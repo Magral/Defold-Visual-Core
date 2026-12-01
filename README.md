@@ -15,7 +15,9 @@
 | [shadow.lua](visual_core/shadow.lua) | Мягкие контактные и высотные тени с направленной проекцией |
 | [procedural_decal.lua](visual_core/procedural_decal.lua) | Пиксельные декали трещин, рун, ожогов, мха, луж и следов |
 | [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
-| [screen_layout.lua](visual_core/screen_layout.lua) | Адаптивные границы интерфейса с учётом Safe Area |
+| [screen_layout.lua](visual_core/screen_layout.lua) | Safe Area и вписывание адаптивного интерфейса в разные экраны |
+| [dynamic_texture.lua](visual_core/dynamic_texture.lua) | Общий жизненный цикл динамических GUI-текстур и обновление по revision |
+| [animation.lua](visual_core/animation.lua) | Универсальные easing-кривые, smoothstep, pulse и frame-rate independent damping |
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
 | [impact.material](visual_core/materials/impact.material), [slash.material](visual_core/materials/slash.material), [lightning.material](visual_core/materials/lightning.material) | Процедурные ударные волны, энергетические дуги и электрические разряды |
 | [biome_surface.material](visual_core/materials/biome_surface.material) | Процедурные поверхности четырёх биомных палитр без текстурных атласов |
