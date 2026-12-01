@@ -59,6 +59,13 @@ function M.new(seed,kind,capacity,width,height)
     end
     return state
 end
+function M.visible_count(state,intensity)
+    assert(type(state)=="table" and integer(state.count,0,128),"invalid weather state")
+    intensity=intensity==nil and 1 or intensity
+    assert(finite(intensity) and intensity>=0 and intensity<=1,"weather intensity must be 0..1")
+    return math.floor(state.count*intensity+0.5)
+end
+
 function M.update(state,dt,wind)
     assert(type(state)=="table" and state.particles and state.kind,"invalid weather state")
     wind=wind or 0

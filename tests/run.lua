@@ -48,6 +48,7 @@ local limits = quality.profile("high", { noise = false, particles = false, vigne
 assert(not limits.noise and not limits.vignette and limits.particles == 0 and limits.water)
 assert(quality.profile("high").particles == 64 and quality.profile("high").vignette)
 assert(not quality.profile("low").vignette and quality.profile("low", { vignette = true }).vignette)
+assert(quality.profile("high",{aurora=false}).aurora==false)
 assert(not pcall(quality.profile, "unknown"))
 
 

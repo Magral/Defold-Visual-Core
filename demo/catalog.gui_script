@@ -53,6 +53,7 @@ local modes = {
     { "sandstorm", "Wind-driven sandstorm", "Gusts", "weather" },
     { "spores", "Bioluminescent drifting spores", "Density", "weather" },
     { "aquatic", "Kelp and coral ecosystem", "Current", "raster" },
+    { "aurora", "Animated aurora curtains", "Intensity", "shader" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
@@ -134,6 +135,8 @@ local function show(self)
             material, detail = "organic", key == "membrane" and 1 or 3
         elseif key == "caustics" then
             material, detail = "water", 4
+        elseif key == "aurora" then
+            material, detail = "atmosphere", 4
         end
         effects.apply(self.shader, material, 0, self.strength, detail, self.seed)
     elseif self.enabled and kind == "raster" then
@@ -263,7 +266,7 @@ local function draw_weather(self,dt)
     local wind=state.kind=="sandstorm" and (55+110*self.strength) or (12+58*self.strength)
     weather.update(state,dt,wind)
     local base=weather_colors[state.kind]
-    local visible=math.max(1,math.floor(state.count*(0.2+0.8*self.strength)))
+    local visible=weather.visible_count(state,self.strength)
     for i=1,visible do
         local p=state.particles[i]
         local slot=pools.take(self.mark_pool)
@@ -316,7 +319,7 @@ function update(self, dt)
             local detail = self.limits.detail
             if mode[1] == "membrane" then detail = 1
             elseif mode[1] == "bioluminescence" then detail = 3
-            elseif mode[1] == "caustics" then detail = 4 end
+            elseif mode[1] == "caustics" or mode[1] == "aurora" then detail = 4 end
             effects.update(self.shader, self.time, self.strength, detail, self.seed)
         elseif mode[1] == "geometry" then
             draw_ring(self)
