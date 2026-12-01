@@ -33,6 +33,25 @@ function M.unproject(screen_x, screen_y, tile_width, tile_height, origin_x, orig
     return (horizontal + diagonal) * 0.5, (diagonal - horizontal) * 0.5
 end
 
+-- Screen-space variant for GUI/canvas coordinates where Y increases downward.
+-- Positive elevation still moves an object upward on screen.
+function M.project_down(tile_x, tile_y, tile_width, tile_height, origin_x, origin_y, elevation)
+    assert(finite(tile_x) and finite(tile_y), "tile coordinates must be finite")
+    origin_x, origin_y, elevation = validate_grid(
+        tile_width, tile_height, origin_x, origin_y, elevation)
+    return origin_x + (tile_x - tile_y) * tile_width * 0.5,
+        origin_y + (tile_x + tile_y) * tile_height * 0.5 - elevation
+end
+
+function M.unproject_down(screen_x, screen_y, tile_width, tile_height, origin_x, origin_y, elevation)
+    assert(finite(screen_x) and finite(screen_y), "screen coordinates must be finite")
+    origin_x, origin_y, elevation = validate_grid(
+        tile_width, tile_height, origin_x, origin_y, elevation)
+    local horizontal = (screen_x - origin_x) / (tile_width * 0.5)
+    local diagonal = (screen_y - origin_y + elevation) / (tile_height * 0.5)
+    return (horizontal + diagonal) * 0.5, (diagonal - horizontal) * 0.5
+end
+
 function M.diamond_contains(screen_x, screen_y, center_x, center_y, tile_width, tile_height)
     assert(finite(screen_x) and finite(screen_y) and finite(center_x) and finite(center_y),
         "diamond coordinates must be finite")

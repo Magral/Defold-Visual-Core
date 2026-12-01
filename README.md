@@ -7,7 +7,7 @@
 | [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
 | [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
 | [palette_map.lua](visual_core/palette_map.lua) | Перекраска пиксельных спрайтов по палитре с сохранением прозрачности |
-| [isometric.lua](visual_core/isometric.lua) | Изометрическая проекция, выбор ромбов и сортировка объектов по глубине |
+| [isometric.lua](visual_core/isometric.lua) | Изометрическая проекция для Y-up/Y-down, выбор ромбов и сортировка по глубине |
 | [shadow.lua](visual_core/shadow.lua) | Мягкие контактные и высотные тени с направленной проекцией |
 | [procedural_decal.lua](visual_core/procedural_decal.lua) | Пиксельные декали трещин, рун, ожогов, мха, луж и следов |
 | [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
@@ -96,3 +96,6 @@
 ## Процедурные поверхностные декали
 
 `procedural_decal.lua` создаёт шесть типов переиспользуемых пиксельных накладок: трещины, руны, ожоги, мох, лужи и следы. Доступны палитры камня, грунта, леса, льда, магии и органики; выход можно упаковать в существующий текстурный атлас. [API и пример](docs/procedural-decals.md).
+
+
+- [Применимость компонентов к четырём играм](docs/game-usage-matrix.md)
