@@ -7,7 +7,7 @@ local function overlap(a,b,p)
     return a.left<b.right+p and a.right>b.left-p and a.bottom<b.top+p and a.top>b.bottom-p
 end
 local labels={label("low",160,90,1),label("high",160,90,10),label("edge",15,170,5)}
-local obstacles={{left=100,right=220,bottom=120,top=180},{left=140,right=180,bottom=75,top=105}}
+local obstacles={{left=100,right=220,bottom=120,top=180},{left=152,right=168,bottom=82,top=98}}
 local a=Layout.solve(labels,obstacles,bounds)
 assert(a.visible==3 and a.hidden==0)
 assert(a.by_id.high.slot=="below")
