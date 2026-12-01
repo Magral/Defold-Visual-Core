@@ -97,6 +97,11 @@ async function main() {
         await palette;
         const palettePreview=await canvas.screenshot();
         assert(!palettePreview.equals(after), 'Palette remapping should produce a distinct sprite preview');
+        await canvas.click({position:{x:bounds.width*111/960,y:bounds.height*(640-42)/640},delay:180});
+        await page.waitForTimeout(200);
+        const paletteVariantPreview=await canvas.screenshot();
+        assert(!paletteVariantPreview.equals(palettePreview),
+            'Changing the palette variant should recolor the sprite');
         assert(!after.equals(water), 'Changing effects should change the rendered canvas');
         assert.deepEqual(errors, []);
         if (process.argv[3]) fs.writeFileSync(process.argv[3], after);
