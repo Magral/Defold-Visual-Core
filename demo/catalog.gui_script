@@ -37,6 +37,11 @@ local modes = {
     { "magic_circle", "Magic circle and runes", "Intensity", "shader" },
     { "cracks", "Glowing fissures", "Width", "shader" },
     { "camera", "Camera and parallax", "Impact", "camera" },
+    { "flora", "Procedural flora and fungi", "Variation", "raster" },
+    { "crystal", "Crystal formations", "Variation", "raster" },
+    { "light_mask", "Radial and cone light masks", "Shape", "raster" },
+    { "membrane", "Translucent organic membrane", "Tension", "shader" },
+    { "bioluminescence", "Bioluminescent organism", "Glow", "shader" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }

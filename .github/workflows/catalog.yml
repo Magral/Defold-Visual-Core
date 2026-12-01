@@ -23,6 +23,8 @@ jobs:
           lua5.1 tests/procedural_texture.lua
           lua5.1 tests/procedural_outline.lua
           lua5.1 tests/camera_fx.lua
+          lua5.1 tests/procedural_nature.lua
+          lua5.1 tests/light_mask.lua
 
   platforms:
     name: Defold 1.14.1 / ${{ matrix.platform }}

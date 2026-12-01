@@ -155,3 +155,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Камера и параллакс
 
 `camera_fx.new`, `target`, `shake`, `punch`, `step` управляют визуальным положением и масштабом. `parallax.offset` вычисляет смещение от исходной позиции камеры; `parallax.tiles` возвращает центры повторяющихся тайлов. Материалы `magic_circle` и `cracks` подключаются через `effects.apply/update`. [API](camera-and-magic.md).
+
+## Растительность, минералы и световые маски
+
+`procedural_nature.rasterize(kind, seed, width, height, options)` создаёт RGBA-спрайты `tree`, `fern`, `mushroom`, `crystal` или `random`; палитры: `forest`, `desert`, `ice`, `alien`. `light_mask.generate(width, height, options)` создаёт radial, cone или ring маску с предумноженной альфой. Материалы `membrane` и `bioluminescence` подключаются как обычные GUI-эффекты через `effects.apply/update`. [Подробности](nature-and-light-masks.md).

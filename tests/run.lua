@@ -3,6 +3,8 @@ local geometry = require "visual_core.geometry"
 local particles = require "visual_core.particles"
 local quality = require "visual_core.quality"
 local raster = require "demo.raster"
+local nature = require "visual_core.procedural_nature"
+local light_mask = require "visual_core.light_mask"
 
 local function near(actual, expected)
     assert(math.abs(actual - expected) < 1e-8, tostring(actual) .. " vs " .. tostring(expected))
@@ -46,7 +48,7 @@ assert(not quality.profile("low").vignette and quality.profile("low", { vignette
 assert(not pcall(quality.profile, "unknown"))
 
 
-for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement" }) do
+for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement", "flora", "crystal", "light_mask" }) do
     local pixels, w, h = raster.render(mode, 42, 0.65)
     assert(w > 0 and h > 0 and #pixels == w * h * 4, mode)
     assert(pixels == raster.render(mode, 42, 0.65), mode .. " is not deterministic")
