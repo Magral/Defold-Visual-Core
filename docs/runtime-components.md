@@ -4,7 +4,7 @@
 
 ## Переиспользование GUI-узлов
 
-Создайте пул один раз в `init`. Фабрика должна вернуть заранее созданный GUI-узел, настроенный с включённым состоянием.
+Создайте пул один раз в `init`. Фабрика должна вернуть заранее созданный GUI-узел. Пул включает новый узел при первом использовании и повторно включает его после скрытия.
 
 ```lua
 local Pool = require "visual_core.gui_pool"
@@ -12,7 +12,6 @@ local Pool = require "visual_core.gui_pool"
 function init(self)
     self.hit_sparks = Pool.new(function()
         local node = gui.new_box_node(vmath.vector3(), vmath.vector3(8, 8, 0))
-        gui.set_enabled(node, false)
         return node
     end, 24)
 end

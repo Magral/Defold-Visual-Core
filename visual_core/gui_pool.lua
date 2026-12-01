@@ -25,6 +25,7 @@ function M.take(group)
     if not slot then
         local node = group.create(group, index)
         assert(node ~= nil, "GUI node factory returned nil")
+        gui.set_enabled(node, true)
         slot = { node = node, enabled = true }
         group.slots[index] = slot
         group.created = group.created + 1
