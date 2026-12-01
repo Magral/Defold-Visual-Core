@@ -14,6 +14,7 @@ local modes = {
     { "impact", "Impact shockwave", "Force", "shader" },
     { "slash", "Energy slash", "Arc", "shader" },
     { "lightning", "Electric discharge", "Power", "shader" },
+    { "biome_surface", "Procedural biome surface", "Layers", "shader" },
     { "geometry", "Generated geometry", "Amplitude" },
     { "particles", "Particle burst", "Velocity" },
     { "animation", "Looping animation", "Period" },
@@ -123,7 +124,7 @@ function init(self)
         self.marks[i] = box(center_x, center_y, 4, 4, foreground, "art")
     end
     for i, mode in ipairs(modes) do
-        self.tabs[i] = button(self, 786, 548 - (i - 1) * 29, 234, 27, mode[2], function()
+        self.tabs[i] = button(self, 786, 548 - (i - 1) * 28, 234, 26, mode[2], function()
             select_mode(self, i)
         end)
     end

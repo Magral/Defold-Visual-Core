@@ -14,6 +14,7 @@
 | [screen_layout.lua](visual_core/screen_layout.lua) | Адаптивные границы интерфейса с учётом Safe Area |
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
 | [impact.material](visual_core/materials/impact.material), [slash.material](visual_core/materials/slash.material), [lightning.material](visual_core/materials/lightning.material) | Процедурные ударные волны, энергетические дуги и электрические разряды |
+| [biome_surface.material](visual_core/materials/biome_surface.material) | Процедурные поверхности четырёх биомных палитр без текстурных атласов |
 
 [Каталог API](docs/modules.md) описывает форматы входных данных и подключение в Defold. Шейдеры и материалы можно добавлять как отдельные компоненты вместе с ресурсами, от которых они зависят. Текущее освещение планет вычисляется в Lua при генерации текстуры.
 
@@ -51,3 +52,4 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 [Runtime-компоненты](docs/runtime-components.md) описывают пулы GUI-узлов, Safe Area и органическую анимацию.
 
 Каталог содержит отдельные демонстрации трёх боевых эффектов; их параметры можно менять в реальном времени.
+

@@ -14,3 +14,4 @@ materials { name: "vignette" material: "/visual_core/materials/vignette.material
 materials { name: "impact" material: "/visual_core/materials/impact.material" }
 materials { name: "slash" material: "/visual_core/materials/slash.material" }
 materials { name: "lightning" material: "/visual_core/materials/lightning.material" }
+materials { name: "biome_surface" material: "/visual_core/materials/biome_surface.material" }
