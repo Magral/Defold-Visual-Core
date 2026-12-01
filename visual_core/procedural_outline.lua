@@ -57,7 +57,7 @@ function M.generate(width, height, rgba, options)
     local threshold = options.alpha_threshold == nil and 1 or options.alpha_threshold
     assert(finite(outline_width) and outline_width >= 0.5 and outline_width <= 32, "invalid outline width")
     assert(integer(glow_radius, 1, 48), "invalid glow radius")
-    assert(integer(padding, glow_radius, 64), "padding must contain the glow radius")
+    assert(integer(padding, math.ceil(math.max(outline_width, glow_radius)), 64), "padding must contain the outline and glow")
     assert(finite(glow_strength) and glow_strength >= 0 and glow_strength <= 1, "invalid glow strength")
     assert(finite(glow_falloff) and glow_falloff > 0 and glow_falloff <= 64, "invalid glow falloff")
     assert(integer(threshold, 1, 255), "invalid alpha threshold")
