@@ -83,6 +83,7 @@ local stretched_x, stretched_y = require("visual_core.screen_layout").fit(100, 1
 near(stretched_x, 2)
 near(stretched_y, 1)
 assert(not pcall(require("visual_core.screen_layout").fit, 0, 100, 200, 100))
+assert(not pcall(require("visual_core.screen_layout").fit, math.huge, 100, 200, 100))
 
 near(require("visual_core.animation").smoothstep(0, 1, 0.5), 0.5)
 near(require("visual_core.animation").damp(0, 10, 2, 0), 0)
