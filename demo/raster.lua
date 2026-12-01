@@ -333,7 +333,6 @@ function M.render(mode, seed, strength)
             end
         end
         return table.concat(pixels), width, height
-    end
     elseif mode == "decals" then
         local frames = {}
         local kinds = { "crack", "rune", "scorch", "moss", "puddle", "footprints" }
@@ -345,6 +344,7 @@ function M.render(mode, seed, strength)
             frames[#frames + 1] = { id = kind, width = w, height = h, rgba = rgba }
         end
         return texture_atlas.pack(frames, 128, 96, 2)
+    end
     error("unknown raster effect " .. tostring(mode))
 end
 
