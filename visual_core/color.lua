@@ -12,10 +12,11 @@ end
 local function validate(color)
     assert(type(color) == "table", "color must be a table")
     for _, key in ipairs({ "r", "g", "b" }) do
-        assert(finite(color[key]), "color channel " .. key .. " must be finite")
+        assert(finite(color[key]) and color[key] >= 0 and color[key] <= 1,
+            "color channel " .. key .. " must be in 0..1")
     end
     local alpha = color.a == nil and 1 or color.a
-    assert(finite(alpha), "color alpha must be finite")
+    assert(finite(alpha) and alpha >= 0 and alpha <= 1, "color alpha must be in 0..1")
     return color.r, color.g, color.b, alpha
 end
 
@@ -106,12 +107,13 @@ function M.gradient(stops, amount)
     assert(finite(amount), "gradient amount must be finite")
     local t = clamp(amount)
     local previous = stops[1]
-    assert(type(previous) == "table" and finite(previous.at), "invalid first gradient stop")
+    assert(type(previous) == "table" and finite(previous.at) and previous.at >= 0 and previous.at <= 1,
+        "invalid first gradient stop")
     if t <= previous.at then return M.mix(previous.color, previous.color, 0) end
     for index = 2, #stops do
         local current = stops[index]
-        assert(type(current) == "table" and finite(current.at) and current.at > previous.at,
-            "gradient stops must have strictly increasing positions")
+        assert(type(current) == "table" and finite(current.at) and current.at > previous.at
+            and current.at <= 1, "gradient stops must increase within 0..1")
         if t <= current.at then
             return M.mix(previous.color, current.color,
                 (t - previous.at) / (current.at - previous.at))
