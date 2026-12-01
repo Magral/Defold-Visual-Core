@@ -11,5 +11,5 @@ local offsets,angles=vegetation.batch(2,1,{
 assert(#offsets==2 and #angles==2 and offsets[1]~=offsets[2])
 assert(not pcall(vegetation.sway,0,3,1,0))
 assert(not pcall(vegetation.sway,0,1,3,0))
-assert(not pcall(vegetation.batch,0,1,string))
+assert(not pcall(vegetation.batch,0,1,"invalid stems"))
 print("Vegetation motion functional tests passed")
