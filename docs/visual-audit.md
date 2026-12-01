@@ -34,3 +34,10 @@
 | --- | --- |
 | [Defold multi-textured sprites](https://defold.com/manuals/sprite/#multi-textured-sprites) · [Multiple Sprite Samplers](https://github.com/defold/examples/tree/master/sprite/samplers) | Второй именованный sampler в Sprite-компоненте; цветовой и normal-атласы используют совпадающие frame IDs через rename patterns. |
 | [Defold built-in lighting.glsl](https://github.com/defold/defold/blob/dev/engine/engine/content/builtins/materials/lighting.glsl) | Штатный LightBuffer, ambient и Lambert diffuse. Новый материал не дублирует API источников света. |
+
+
+## Переиспользуемые runtime-компоненты
+
+| Источник | Что перенесено | Решение |
+| --- | --- | --- |
+| [Ветка Microgen visual integration](https://github.com/Magral/Defold-Visual-Core/tree/integration/microgen-visual-core) | Пул GUI-узлов, расчёт Safe Area, пружинная деформация, кривые дыхания/поглощения, геометрия лучей и поле течения | Перенесены только независимые от Microgen алгоритмы. Ссылки на игровые сущности, анатомию, камеру, ресурсы и игровые состояния не включались. Добавлены отдельные Lua 5.1 unit tests. |

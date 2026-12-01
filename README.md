@@ -10,6 +10,9 @@
 | [settlement_art.lua](visual_core/settlement_art.lua) | Иллюстрации поселений из биома, населения и технологической эпохи |
 | [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
 | [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
+| [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
+| [screen_layout.lua](visual_core/screen_layout.lua) | Адаптивные границы интерфейса с учётом Safe Area |
+| [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
 
 [Каталог API](docs/modules.md) описывает форматы входных данных и подключение в Defold. Шейдеры и материалы можно добавлять как отдельные компоненты вместе с ресурсами, от которых они зависят. Текущее освещение планет вычисляется в Lua при генерации текстуры.
 
@@ -42,3 +45,6 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 ## Normal mapping 2D
 
 Материал `sprite_normal_2d` использует второй sampler `normal_sampler` и tangent-space normal map. Для двух атласов задайте совпадающие имена кадров через `rename_patterns`; демонстрация находится в `demo/normal_preview.collection`, подробности — в [документации](docs/normal-mapping-2d.md).
+
+
+[Runtime-компоненты](docs/runtime-components.md) описывают пулы GUI-узлов, Safe Area и органическую анимацию.
