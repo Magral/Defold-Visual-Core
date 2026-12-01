@@ -30,9 +30,11 @@ async function main() {
             if (message.type() === "error" || /ERROR:(SCRIPT|GRAPHICS|RENDER|RESOURCE)/.test(text)) errors.push(text);
         });
         const ready = page.waitForEvent("console", { predicate: message => message.text().includes("SURFACE_PREVIEW_READY"), timeout: 30000 });
+        const orbReady = page.waitForEvent("console", { predicate: message => message.text().includes("SURFACE_ORB_READY"), timeout: 30000 });
         ready.catch(() => {});
+        orbReady.catch(() => {});
         await page.goto("http://127.0.0.1:" + server.address().port);
-        await ready;
+        await Promise.all([ready, orbReady]);
         const canvas = page.locator("canvas").first();
         const bounds = await canvas.boundingBox();
         assert(bounds, "Defold canvas was not created");

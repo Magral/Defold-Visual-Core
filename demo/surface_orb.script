@@ -1,0 +1,12 @@
+local Surface = require "visual_core.surface_material"
+
+function init(self)
+    Surface.apply("#sprite", {
+        specular_strength = 1.35,
+        normal_strength = 1.0,
+        ao_strength = 0.9,
+        emission_strength = 2.2,
+        emission_color = { 0.12, 0.95, 0.68 },
+    })
+    print("SURFACE_ORB_READY")
+end
