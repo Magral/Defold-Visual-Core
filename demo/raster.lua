@@ -130,19 +130,20 @@ function M.render(mode, seed, strength)
                 pixels[y * width + x + 1] = string.char(27 + tone, 52 + tone * 2, 38 + tone, 255)
             end
         end
+        local function over_pixel(index, red, green, blue, alpha)
+            local dr, dg, db, da = pixels[index]:byte(1, 4)
+            local inverse = 1 - alpha / 255
+            pixels[index] = string.char(
+                math.min(255, math.floor(red + dr * inverse + 0.5)),
+                math.min(255, math.floor(green + dg * inverse + 0.5)),
+                math.min(255, math.floor(blue + db * inverse + 0.5)),
+                math.min(255, math.floor(alpha + da * inverse + 0.5)))
+        end
         local function composite(source)
             for index = 1, width * height do
                 local offset = (index - 1) * 4 + 1
-                local sr, sg, sb, sa = source:byte(offset, offset + 3)
-                if sa > 0 then
-                    local dr, dg, db, da = pixels[index]:byte(1, 4)
-                    local inverse = 1 - sa / 255
-                    pixels[index] = string.char(
-                        math.min(255, math.floor(sr + dr * inverse + 0.5)),
-                        math.min(255, math.floor(sg + dg * inverse + 0.5)),
-                        math.min(255, math.floor(sb + db * inverse + 0.5)),
-                        math.min(255, math.floor(sa + da * inverse + 0.5)))
-                end
+                local red, green, blue, alpha = source:byte(offset, offset + 3)
+                if alpha > 0 then over_pixel(index, red, green, blue, alpha) end
             end
         end
         local function blit(source, sw, sh, ox, oy)
@@ -150,18 +151,9 @@ function M.render(mode, seed, strength)
                 for x = 0, sw - 1 do
                     local source_index = (y * sw + x) * 4 + 1
                     local dx, dy = ox + x, oy + y
-                    if dx >= 0 and dx < width and dy >= 0 and dy < height
-                        and source:byte(source_index + 3) > 0 then
-                        composite_pixel = source:sub(source_index, source_index + 3)
-                        local sr, sg, sb, sa = composite_pixel:byte(1, 4)
-                        local index = dy * width + dx + 1
-                        local dr, dg, db, da = pixels[index]:byte(1, 4)
-                        local inverse = 1 - sa / 255
-                        pixels[index] = string.char(
-                            math.min(255, math.floor(sr + dr * inverse + 0.5)),
-                            math.min(255, math.floor(sg + dg * inverse + 0.5)),
-                            math.min(255, math.floor(sb + db * inverse + 0.5)),
-                            math.min(255, math.floor(sa + da * inverse + 0.5)))
+                    if dx >= 0 and dx < width and dy >= 0 and dy < height then
+                        local red, green, blue, alpha = source:byte(source_index, source_index + 3)
+                        if alpha > 0 then over_pixel(dy * width + dx + 1, red, green, blue, alpha) end
                     end
                 end
             end
