@@ -16,9 +16,9 @@ assert(g == select(2, outline.generate(w, h, source, { outline_width = 2, glow_r
 local function alpha(image, x, y)
     return image:byte((y * ow + x) * 4 + 4)
 end
-assert(alpha(a, 26, 24) == 0)
-assert(alpha(a, 31, 24) > 0)
-assert(alpha(g, 34, 24) > 0)
+assert(alpha(a, 13, 11) == 0)
+assert(alpha(a, 18, 11) > 0)
+assert(alpha(g, 21, 11) > 0)
 assert(alpha(g, 0, 0) == 0)
 local transparent = string.rep(string.char(0, 0, 0, 0), w * h)
 local empty_outline, empty_glow = outline.generate(w, h, transparent)
