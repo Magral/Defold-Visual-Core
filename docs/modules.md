@@ -58,6 +58,8 @@ local variation = flora_rng:float(0.9, 1.1)
 ## Runtime-компоненты
 
 - [gui_pool.lua](../visual_core/gui_pool.lua) переиспользует GUI-узлы с ограниченной ёмкостью.
+- [dynamic_texture.lua](../visual_core/dynamic_texture.lua) централизует создание и обновление динамических GUI-текстур; revision позволяет пропускать повторную загрузку неизменившегося буфера.
+- [animation.lua](../visual_core/animation.lua) предоставляет общие easing-кривые, smoothstep, pulse и независимое от FPS экспоненциальное сглаживание.
 - [screen_layout.lua](../visual_core/screen_layout.lua) рассчитывает адаптивную область интерфейса с учётом Safe Area.
 - [camera_fx.lua](../visual_core/camera_fx.lua) и [parallax.lua](../visual_core/parallax.lua) реализуют плавное движение камеры, ударный zoom, тряску и параллакс.
 - [jelly_motion.lua](../visual_core/jelly_motion.lua) и [organic_motion.lua](../visual_core/organic_motion.lua) предоставляют независимые от конкретной игры модели органической деформации.
