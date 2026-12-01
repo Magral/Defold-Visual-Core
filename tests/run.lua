@@ -51,7 +51,7 @@ assert(not quality.profile("low").vignette and quality.profile("low", { vignette
 assert(not pcall(quality.profile, "unknown"))
 
 
-for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement", "flora", "crystal", "light_mask", "texture_atlas", "clouds", "vegetation" }) do
+for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement", "flora", "crystal", "light_mask", "texture_atlas", "clouds", "vegetation", "aquatic" }) do
     local pixels, w, h = raster.render(mode, 42, 0.65)
     assert(w > 0 and h > 0 and #pixels == w * h * 4, mode)
     assert(pixels == raster.render(mode, 42, 0.65), mode .. " is not deterministic")
@@ -64,5 +64,7 @@ local sky,sw,sh=atmosphere.generate(80,48,9,"storm")
 assert(#sky==sw*sh*4)
 local sway,tilt=vegetation.sway(1.5,0.7,0.8,0.2)
 assert(type(sway)=="number" and type(tilt)=="number")
+local chain,angles=vegetation.chain(2.1,0.8,0.7,8,0.4,1.1)
+assert(#chain==8 and #angles==8)
 
 print("Visual Core Lua tests passed")

@@ -55,6 +55,28 @@ function M.render(mode, seed, strength)
     elseif mode == "clouds" then
         local style=({"day","sunset","storm","alien","ice"})[seed%5+1]
         return atmosphere.generate(160,96,seed,style,0.35+strength*1.35)
+    elseif mode == "aquatic" then
+        local kelp,kw,kh=nature.rasterize("kelp",seed,64,96,{palette="ocean"})
+        local coral,cw,ch=nature.rasterize("coral",seed+1,64,96,{palette="ocean"})
+        local width,height=128,96
+        local pixels={}
+        local clear=string.char(0,0,0,0)
+        for i=1,width*height do pixels[i]=clear end
+        local function blit(source,sw,sh,ox,oy)
+            for y=0,sh-1 do
+                for x=0,sw-1 do
+                    local source_index=(y*sw+x)*4+1
+                    local alpha=source:byte(source_index+3)
+                    local dx,dy=ox+x,oy+y
+                    if alpha>0 and dx>=0 and dx<width and dy>=0 and dy<height then
+                        pixels[dy*width+dx+1]=source:sub(source_index,source_index+3)
+                    end
+                end
+            end
+        end
+        blit(kelp,kw,kh,7,0)
+        blit(coral,cw,ch,57,0)
+        return table.concat(pixels),width,height
     elseif mode == "vegetation" then
         local palette=({"forest","desert","ice","alien"})[seed%4+1]
         return nature.rasterize("fern",seed,96,96,{palette=palette})
@@ -73,7 +95,11 @@ function M.render(mode, seed, strength)
             local pixels,w,h=nature.rasterize(kind,seed,36,36,{palette="forest"})
             frames[#frames+1]={id=kind,width=w,height=h,rgba=pixels}
         end
-        local pixels,w,h=texture_atlas.pack(frames,96,96,2)
+        for _,kind in ipairs({"kelp","coral"}) do
+            local pixels,w,h=nature.rasterize(kind,seed,36,36,{palette="ocean"})
+            frames[#frames+1]={id=kind,width=w,height=h,rgba=pixels}
+        end
+        local pixels,w,h=texture_atlas.pack(frames,128,96,2)
         return pixels,w,h
     elseif mode == "planet" then
         return planet.rasterize({ forest, ocean, ocean, forest }, { color, color, color, color },

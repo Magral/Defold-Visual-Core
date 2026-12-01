@@ -40,3 +40,21 @@ gui.set_rotation(node,vmath.vector3(0,0,angle))
 ## Подводная каустика
 
 Материал `water` поддерживает усиленный режим detail > 3.5: он добавляет движущиеся интерференционные световые пятна. В каталоге режим `caustics` использует тот же зарегистрированный материал с detail=4. Это позволяет сохранить лимит GUI-сцены в 16 материалов. Эффект предназначен для слоя освещения на дне водоёма; это не физическое отражение или рефракция поверхности воды.
+
+
+## Подводная растительность и сегментное сгибание
+
+```lua
+local nature=require "visual_core.procedural_nature"
+local motion=require "visual_core.vegetation_motion"
+local kelp,w,h=nature.rasterize("kelp",42,96,96,{palette="ocean"})
+local offsets,angles=motion.chain(elapsed,current,0.8,8,0.4,1.05)
+-- Для составного стебля создайте отдельный узел на каждый сегмент.
+for i=1,#offsets do
+    gui.set_position(segments[i],vmath.vector3(base_x+offsets[i]*segment_length,
+        base_y-i*segment_length,0))
+    gui.set_rotation(segments[i],vmath.vector3(0,0,angles[i]))
+end
+```
+
+Процедурный генератор дополнен формами `kelp` и `coral`, рассчитанными на океаническую палитру. `vegetation_motion.chain` возвращает накопленные горизонтальные смещения в длинах сегмента и локальные углы в градусах для 1–32 звеньев. Корень почти неподвижен, изгиб плавно нарастает к верхушке; разные seed/phase создают несинхронное движение водорослей.

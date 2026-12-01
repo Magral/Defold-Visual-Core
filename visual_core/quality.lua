@@ -13,7 +13,7 @@ function M.profile(name, overrides)
     for key, value in pairs(limits) do
         result[key] = value
     end
-    for _, effect in ipairs({ "noise", "water", "tissue", "atmosphere", "impact", "slash", "lightning", "biome_surface", "fire", "smoke", "fog", "dissolve", "magic_circle", "cracks", "membrane", "bioluminescence", "vignette", "geometry" }) do
+    for _, effect in ipairs({ "noise", "water", "tissue", "atmosphere", "impact", "slash", "lightning", "biome_surface", "fire", "smoke", "fog", "dissolve", "magic_circle", "cracks", "membrane", "bioluminescence", "vignette", "geometry", "clouds", "vegetation", "caustics", "rain", "snow", "sandstorm", "spores", "flora", "crystal", "light_mask", "texture_atlas", "aquatic" }) do
         if overrides[effect] ~= nil then
             result[effect] = overrides[effect] == true
         elseif result[effect] == nil then

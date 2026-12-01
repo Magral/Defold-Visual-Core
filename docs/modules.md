@@ -167,3 +167,8 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Погода, облака и растительность
 
 `weather.new(seed, kind, capacity, width, height)` создаёт ограниченный детерминированный набор частиц `rain`, `snow`, `sandstorm` или `spores`; `weather.update(state, dt, wind)` обновляет позиции с wrap-around. `atmosphere_texture.generate(width,height,seed,style)` возвращает RGBA облачного слоя (`day`, `sunset`, `storm`, `alien`, `ice`). `vegetation_motion.sway(time,wind,amplitude,phase,frequency)` возвращает боковое смещение и угол наклона стебля; `batch` рассчитывает группу стеблей. Эффект подводной каустики использует существующий материал `water` и не увеличивает число GUI-материалов. [Руководство](weather-and-nature.md).
+
+
+## Морская флора и сегментная анимация
+
+`procedural_nature.rasterize("kelp"|"coral", seed, width, height, {palette="ocean"})` создаёт водоросли и ветвящиеся кораллы. `vegetation_motion.chain(time, wind, amplitude, segments, phase, frequency)` возвращает массив накопленных смещений по X (в длинах сегмента) и локальных углов в градусах от основания к верхушке. Число сегментов — 1–32. Пример интеграции — [погода и природа](weather-and-nature.md).

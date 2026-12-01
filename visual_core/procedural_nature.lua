@@ -5,6 +5,7 @@ local palettes = {
     desert = { leaf={ {71,82,35},{124,130,54},{180,166,77},{224,206,125} }, stem={112,75,43}, cap={177,103,54}, crystal={201,132,67} },
     ice = { leaf={ {36,89,113},{67,139,166},{125,194,205},{205,239,239} }, stem={72,103,126}, cap={126,196,218}, crystal={103,190,236} },
     alien = { leaf={ {53,42,103},{100,62,151},{173,83,171},{244,145,190} }, stem={70,46,99}, cap={205,91,157}, crystal={140,94,226} },
+    ocean = { leaf={ {9,57,70},{18,105,117},{54,165,155},{166,229,199} }, stem={19,62,76}, cap={226,111,105}, crystal={75,185,219} },
 }
 local function finite(n) return type(n)=="number" and n==n and math.abs(n)<math.huge end
 local function integer(n,lo,hi) return finite(n) and n%1==0 and n>=lo and n<=hi end
@@ -19,7 +20,7 @@ local function shade(c,t)
     return {clamp(c[1]*t),clamp(c[2]*t),clamp(c[3]*t),255}
 end
 function M.rasterize(kind,seed,width,height,options)
-    assert(type(kind)=="string" and (kind=="tree" or kind=="fern" or kind=="mushroom" or kind=="crystal" or kind=="random"),"unknown nature sprite")
+    assert(type(kind)=="string" and (kind=="tree" or kind=="fern" or kind=="mushroom" or kind=="crystal" or kind=="kelp" or kind=="coral" or kind=="random"),"unknown nature sprite")
     assert(integer(seed,-2147483648,2147483647),"invalid seed")
     assert(integer(width,16,256) and integer(height,16,256),"invalid sprite dimensions")
     options=options or {}
@@ -79,7 +80,7 @@ function M.rasterize(kind,seed,width,height,options)
         return palette.leaf[math.max(1,math.min(4,index))]
     end
     local shift=(hash(seed,13,seed)-0.5)*8
-    if kind=="random" then kind=({"tree","fern","mushroom","crystal"})[seed%4+1] end
+    if kind=="random" then kind=({"tree","fern","mushroom","crystal","kelp","coral"})[seed%6+1] end
     if kind=="tree" then
         polygon({{43+shift,82},{51+shift,82},{54+shift,39},{46+shift,39}},palette.stem)
         line(49+shift,57,31+shift,39,2.4,shade(palette.stem,1.18))
@@ -119,6 +120,48 @@ function M.rasterize(kind,seed,width,height,options)
             if ((x-48)/27)^2+((y-34)/17)^2<0.82 then ellipse(x,y,1.7,1.2,leaf(4)) end
         end
         ellipse(51,55,3,10,shade(palette.stem,1.3))
+    elseif kind=="kelp" then
+        local stalk={}
+        for i=0,8 do
+            local t=i/8
+            local x=48+shift*t+math.sin(t*2.7+seed*0.11)*4*t
+            local y=88-t*75
+            stalk[i+1]={x,y}
+            if i>0 then
+                local previous=stalk[i]
+                line(previous[1],previous[2],x,y,math.max(0.9,2.1-t*0.9),shade(palette.stem,0.82+t*0.28))
+            end
+        end
+        for i=2,7 do
+            local t=i/8
+            local x,y=stalk[i][1],stalk[i][2]
+            for side=-1,1,2 do
+                local ex=x+side*(8+10*t)
+                local ey=y-5+(hash(i,side,seed)-0.5)*5
+                local c=leaf((i+seed)%3+1)
+                line(x,y,ex,ey,0.85,shade(palette.stem,1.1))
+                ellipse(ex,ey,8+3*t,2.6,c,side*0.55)
+                ellipse(ex-side*2,ey-0.8,4,1.1,leaf(4),side*0.55)
+            end
+        end
+        ellipse(48,87,9,3,shade(palette.stem,0.7))
+    elseif kind=="coral" then
+        local function branch(x,y,angle,length,depth,index)
+            local bend=(hash(depth,index,seed)-0.5)*0.28
+            local a=angle+bend
+            local ex=x+math.cos(a)*length
+            local ey=y+math.sin(a)*length
+            local c=depth==1 and palette.cap or leaf((depth+seed)%3+1)
+            line(x,y,ex,ey,0.65+depth*0.38,c)
+            ellipse(ex,ey,2.0+depth*0.35,2.0+depth*0.35,shade(c,1.18))
+            if depth>1 then
+                branch(ex,ey,a-0.58,length*0.72,depth-1,index*2+1)
+                branch(ex,ey,a+0.58,length*0.72,depth-1,index*2+2)
+            end
+        end
+        branch(48,89,-math.pi/2,23,4,1)
+        branch(48,89,-math.pi/2-0.45,17,3,9)
+        branch(48,89,-math.pi/2+0.45,17,3,17)
     elseif kind=="crystal" then
         local base=palette.crystal
         for i=1,5 do
