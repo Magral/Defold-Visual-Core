@@ -5,6 +5,7 @@ local nature = require "visual_core.procedural_nature"
 local vegetation_field = require "visual_core.vegetation_field"
 local light_mask = require "visual_core.light_mask"
 local texture_atlas = require "visual_core.texture_atlas"
+local palette_map = require "visual_core.palette_map"
 local atmosphere = require "visual_core.atmosphere_texture"
 local surface_cache = cache.new(4, 4 * 128 * 128 * 8)
 
@@ -131,6 +132,79 @@ function M.render(mode, seed, strength)
         local pixels,w,h=texture_atlas.pack(frames,128,96,2)
         return pixels,w,h
 
+    elseif mode == "palette_swap" then
+        local width, height = 64, 64
+        local center = 32 + (seed % 5) - 2
+        local radius = 18 + seed % 3
+        local source_palette = {
+            { r = 21, g = 31, b = 47 },
+            { r = 54, g = 91, b = 111 },
+            { r = 103, g = 170, b = 185 },
+            { r = 201, g = 237, b = 226 },
+        }
+        local target_palettes = {
+            {
+                { r = 32, g = 22, b = 32 }, { r = 118, g = 44, b = 35 },
+                { r = 217, g = 88, b = 44 }, { r = 255, g = 203, b = 104 },
+            },
+            {
+                { r = 22, g = 39, b = 34 }, { r = 47, g = 91, b = 54 },
+                { r = 103, g = 165, b = 76 }, { r = 213, g = 238, b = 141 },
+            },
+            {
+                { r = 31, g = 25, b = 57 }, { r = 78, g = 59, b = 135 },
+                { r = 149, g = 111, b = 214 }, { r = 224, g = 205, b = 255 },
+            },
+            {
+                { r = 19, g = 40, b = 61 }, { r = 46, g = 99, b = 142 },
+                { r = 98, g = 184, b = 212 }, { r = 218, g = 246, b = 255 },
+            },
+        }
+        local function inside(x, y)
+            if x < 0 or x >= width or y < 0 or y >= height then return false end
+            local dx = (x - center) / radius
+            local dy = (y - 40) / 18
+            return dx * dx + dy * dy <= 1
+        end
+        local pixels = {}
+        local transparent = string.char(0, 0, 0, 0)
+        local function rgba(color)
+            return string.char(color.r, color.g, color.b, 255)
+        end
+        for y = 0, height - 1 do
+            for x = 0, width - 1 do
+                local pixel = transparent
+                if inside(x, y) then
+                    local edge = not inside(x - 1, y) or not inside(x + 1, y)
+                        or not inside(x, y - 1) or not inside(x, y + 1)
+                    local color_index
+                    if edge then
+                        color_index = 1
+                    elseif y >= 47 then
+                        color_index = 2
+                    elseif y <= 34 and x < center - 3 then
+                        color_index = 4
+                    else
+                        color_index = 3
+                    end
+                    local left_eye = x >= center - 9 and x <= center - 7 and y >= 34 and y <= 38
+                    local right_eye = x >= center + 6 and x <= center + 8 and y >= 34 and y <= 38
+                    if left_eye or right_eye then
+                        color_index = 1
+                        if (x == center - 8 or x == center + 7) and y == 35 then
+                            color_index = 4
+                        end
+                    end
+                    pixel = rgba(source_palette[color_index])
+                end
+                pixels[y * width + x + 1] = pixel
+            end
+        end
+        local source = table.concat(pixels)
+        local variant = math.min(#target_palettes, math.floor(strength * #target_palettes) + 1)
+        local remapped = palette_map.remap(source, width, height,
+            source_palette, target_palettes[variant])
+        return remapped, width, height
     end
     error("unknown raster effect " .. tostring(mode))
 end

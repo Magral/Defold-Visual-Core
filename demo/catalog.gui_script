@@ -49,6 +49,7 @@ local modes = {
     { "aquatic", "Kelp and coral ecosystem", "Current", "raster" },
     { "aurora", "Animated aurora curtains", "Intensity", "shader" },
     { "vegetation_field", "Procedural vegetation field", "Density", "raster" },
+    { "palette_swap", "Pixel-art palette swap", "Palette variant", "raster" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
