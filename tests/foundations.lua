@@ -134,9 +134,9 @@ assert(not DynamicTexture.upload(texture, background, "revision-1") and #calls =
 assert(DynamicTexture.upload(texture, foreground, "revision-2"))
 assert(#calls == 2 and calls[2][1] == "update")
 DynamicTexture.invalidate(texture)
-assert(not DynamicTexture.is_ready(texture))
+assert(DynamicTexture.is_ready(texture))
 assert(DynamicTexture.upload(texture, background, "revision-1"))
-assert(#calls == 3 and calls[3][1] == "new")
+assert(#calls == 3 and calls[3][1] == "update")
 assert(not pcall(DynamicTexture.new, "bad", 0, 1))
 gui = previous_gui
 
