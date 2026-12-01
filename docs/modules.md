@@ -279,3 +279,15 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 - [sprite_surface_2d.material](../visual_core/materials/sprite_surface_2d.material) объединяет normal mapping, динамические источники света, specular/roughness, ambient occlusion и emission.
 - [surface_material.lua](../visual_core/surface_material.lua) устанавливает material constants спрайта; [surface_map.lua](../visual_core/surface_map.lua) упаковывает specular, roughness, AO и emission в линейную RGBA8-карту.
 - [Подключение трёх sampler-ов, диапазоны параметров и пример](surface-material-2d.md).
+
+
+## Индекс дополнительных универсальных модулей
+
+- [`effect_geometry.lua`](../visual_core/effect_geometry.lua) — построение сегментов лучей и нормализация прогресса зарядки.
+- [`geometry.lua`](../visual_core/geometry.lua) — переиспользуемые кольцевые контуры в плоском массиве вершин.
+- [`isometric.lua`](../visual_core/isometric.lua) — проекция и обратная проекция сетки, выбор ромбов, ключ глубины и стабильная сортировка.
+- [`label_layout.lua`](../visual_core/label_layout.lua) — размещение экранных подписей с приоритетами, препятствиями и сохранением прежних позиций; [подробный API](label-layout.md).
+- [`particles.lua`](../visual_core/particles.lua) — ограниченный детерминированный пул частиц с burst и обновлением по dt.
+- [`quality.lua`](../visual_core/quality.lua) — профили low/medium/high и независимые флаги включения эффектов.
+- [`texture_atlas.lua`](../visual_core/texture_atlas.lua) — детерминированная упаковка RGBA-кадров с экструзией краёв.
+- [`water_motion.lua`](../visual_core/water_motion.lua) — процедурное поле течения и зацикливание координат.

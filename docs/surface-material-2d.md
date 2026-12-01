@@ -58,6 +58,8 @@ Surface.update("#sprite", {
 })
 ```
 
+Флаг `surface_material` в `quality.profile(name, overrides)` позволяет потребителю отключить материал для упрощённого режима без изменения остальных эффектов; решение о фактической замене материала остаётся за игрой.
+
 Параметры: `specular_strength` 0–4 (по умолчанию 1), `normal_strength` 0–1 (1), `ao_strength` 0–1 (1), `emission_strength` 0–8 (0), `emission_color` — RGB 0–1 (белый). `apply` и `update` устанавливают только material constants; сами текстуры назначаются Sprite component через sampler names.
 
 ## Генерация surface map

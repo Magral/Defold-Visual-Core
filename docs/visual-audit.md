@@ -61,3 +61,12 @@
 | `biome_surface.material` | Четыре seed-зависимые палитры, многомасштабный value noise, strata, минеральные вкрапления и трещины |
 
 Шейдер использует локальный `noise.glsl`; внешние изображения и сторонний код не добавляются.
+
+
+## Завершённые независимые технологии Visual Core
+
+| Компонент | Реализация и происхождение |
+| --- | --- |
+| `sprite_surface_2d` | Собственная мобильная комбинация tangent-space normal mapping, встроенного Defold LightBuffer, Blinn–Phong specular, roughness, ambient occlusion и emission. Используется штатный `lighting.glsl`; сторонний код не переносился. |
+| `surface_map.lua` | Собственная упаковка specular/roughness/AO/emission в линейную RGBA8-карту. |
+| `volume_sprite.lua` и `relief.lua` | Собственные растровые генераторы органических форм, сглаженных вырезов, высотных полей, карт нормалей и рельефного освещения. |
