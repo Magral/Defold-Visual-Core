@@ -9,6 +9,7 @@
 - [palette_map.lua](../visual_core/palette_map.lua) перекрашивает RGBA-спрайты по точной RGB-палитре, сохраняя исходную альфу и не затрагивая цвета вне исходного набора.
 
 - [procedural_texture.lua](../visual_core/procedural_texture.lua) создаёт согласованные цветовые, высотные и normal-карты для камня, грунта, органики и льда.
+- [procedural_decal.lua](../visual_core/procedural_decal.lua) генерирует пиксельные декали трещин, рун, ожогов, мха, луж и следов с шестью палитрами.
 - [texture_cache.lua](../visual_core/texture_cache.lua) предоставляет ограниченный LRU-кэш RGBA-буферов по ключу и объёму памяти.
 - [procedural_nature.lua](../visual_core/procedural_nature.lua) генерирует пиксельные деревья, папоротники, грибы, кристаллы, водоросли и кораллы.
 - [vegetation_field.lua](../visual_core/vegetation_field.lua) размещает растительность по seed с кластеризацией, минимальным расстоянием, масштабом и безопасными отступами.

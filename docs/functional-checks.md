@@ -23,6 +23,7 @@ lua5.1 tests/camera_fx.lua
 lua5.1 tests/procedural_nature.lua
 lua5.1 tests/light_mask.lua
 lua5.1 tests/shadow.lua
+lua5.1 tests/procedural_decal.lua
 lua5.1 tests/texture_atlas.lua
 lua5.1 tests/weather.lua
 lua5.1 tests/atmosphere_texture.lua
