@@ -1,0 +1,4 @@
+images {
+  image: "/demo/assets/orb_color.png"
+}
+extrude_borders: 2

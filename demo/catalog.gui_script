@@ -1,0 +1,397 @@
+local animation = require "visual_core.animation"
+local effects = require "visual_core.effects"
+local geometry = require "visual_core.geometry"
+local particles = require "visual_core.particles"
+local pools = require "visual_core.gui_pool"
+local quality = require "visual_core.quality"
+local raster = require "demo.raster"
+local camera_fx = require "visual_core.camera_fx"
+local parallax = require "visual_core.parallax"
+local weather = require "visual_core.weather"
+local vegetation = require "visual_core.vegetation_motion"
+
+local modes = {
+    { "noise", "Procedural noise", "Scale", "shader" },
+    { "water", "Water surface", "Foam", "shader" },
+    { "tissue", "Organic tissue", "Deformation", "shader" },
+    { "atmosphere", "Lighting and atmosphere", "Halo", "shader" },
+    { "impact", "Impact shockwave", "Force", "shader" },
+    { "slash", "Energy slash", "Arc", "shader" },
+    { "lightning", "Electric discharge", "Power", "shader" },
+    { "biome_surface", "Procedural biome surface", "Layers", "shader" },
+    { "fire", "Procedural fire", "Heat", "shader" },
+    { "smoke", "Rising smoke", "Density", "shader" },
+    { "fog", "Moving ground fog", "Mist", "shader" },
+    { "dissolve", "Dissolve transition", "Dissolve", "shader" },
+    { "geometry", "Generated geometry", "Amplitude" },
+    { "particles", "Particle burst", "Velocity" },
+    { "animation", "Looping animation", "Period" },
+    { "surface_texture", "Surface texture", "Relief", "raster" },
+    { "surface_normal", "Surface normal map", "Relief", "raster" },
+    { "outline", "Sprite outline", "Width", "raster" },
+    { "glow", "Sprite glow", "Intensity", "raster" },
+    { "magic_circle", "Magic circle and runes", "Intensity", "shader" },
+    { "cracks", "Glowing fissures", "Width", "shader" },
+    { "camera", "Camera and parallax", "Impact", "camera" },
+    { "flora", "Procedural flora and fungi", "Variation", "raster" },
+    { "crystal", "Crystal formations", "Variation", "raster" },
+    { "light_mask", "Radial and cone light masks", "Shape", "raster" },
+    { "membrane", "Translucent organic membrane", "Tension", "shader" },
+    { "bioluminescence", "Bioluminescent organism", "Glow", "shader" },
+    { "texture_atlas", "Packed procedural sprite atlas", "Seed", "raster" },
+    { "clouds", "Procedural cloud formations", "Weather", "raster" },
+    { "vegetation", "Wind-swaying fern", "Wind", "raster" },
+    { "caustics", "Animated underwater caustics", "Flow", "shader" },
+    { "rain", "Rainfall and wind", "Intensity", "weather" },
+    { "snow", "Falling snow", "Flakes", "weather" },
+    { "sandstorm", "Wind-driven sandstorm", "Gusts", "weather" },
+    { "spores", "Bioluminescent drifting spores", "Density", "weather" },
+    { "aquatic", "Kelp and coral ecosystem", "Current", "raster" },
+    { "aurora", "Animated aurora curtains", "Intensity", "shader" },
+    { "vegetation_field", "Procedural vegetation field", "Density", "raster" },
+}
+local PAGE_SIZE = 12
+local profiles = { "low", "medium", "high" }
+local center_x, center_y = 346, 339
+local foreground = vmath.vector4(0.85, 0.94, 0.96, 1)
+local muted = vmath.vector4(0.51, 0.68, 0.73, 1)
+local panel = vmath.vector4(0.055, 0.094, 0.14, 1)
+local accent = vmath.vector4(0.10, 0.37, 0.39, 1)
+
+local function box(x, y, w, h, color, layer)
+    local node = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(w, h, 0))
+    gui.set_color(node, color)
+    gui.set_layer(node, layer)
+    return node
+end
+
+local function label(x, y, text, color)
+    local node = gui.new_text_node(vmath.vector3(x, y, 0), text)
+    gui.set_font(node, "default")
+    gui.set_pivot(node, gui.PIVOT_W)
+    gui.set_color(node, color)
+    gui.set_layer(node, "controls")
+    return node
+end
+
+local function button(self, x, y, w, h, title, callback)
+    local node = box(x, y, w, h, panel, "controls")
+    local text = label(x - w / 2 + 11, y, title, foreground)
+    self.buttons[#self.buttons + 1] = { node = node, callback = callback }
+    return node, text
+end
+
+local function show(self)
+    local mode = modes[self.selected]
+    local key, kind = mode[1], mode[4]
+    local limits = quality.profile(profiles[self.profile], {
+        [key] = self.enabled,
+        vignette = self.vignette,
+    })
+    self.limits = limits
+    self.time, self.burst_age = 0, 0
+    self.particle_state = particles.new(self.seed, key == "particles" and limits.particles or 0)
+    self.weather_state = self.enabled and kind == "weather" and weather.new(self.seed,key,limits.particles,600,428) or nil
+    self.caustic_clock = 0
+    self.page = math.floor((self.selected - 1) / PAGE_SIZE)
+    for i, tab in ipairs(self.tabs) do
+        local index = self.page * PAGE_SIZE + i
+        local entry = modes[index]
+        gui.set_enabled(tab.node, entry ~= nil)
+        gui.set_enabled(tab.text, entry ~= nil)
+        if entry then
+            gui.set_text(tab.text, entry[2])
+            gui.set_color(tab.node, index == self.selected and accent or panel)
+        end
+    end
+    gui.set_text(self.page_label, string.format("Page %d / %d", self.page+1, math.ceil(#modes/PAGE_SIZE)))
+    self.camera = camera_fx.new()
+    self.camera_cycle = -1
+    for _, node in ipairs(self.camera_nodes) do gui.set_enabled(node, self.enabled and key=="camera") end
+    pools.finish(self.mark_pool)
+    gui.set_position(self.raster,vmath.vector3(center_x,center_y,0))
+    gui.set_rotation(self.raster,vmath.vector3())
+    gui.set_enabled(self.shader, self.enabled and kind == "shader")
+    gui.set_enabled(self.raster, self.enabled and kind == "raster")
+    gui.set_enabled(self.overlay, limits.vignette)
+    gui.set_enabled(self.pulse, self.enabled and key == "animation")
+    gui.set_text(self.quality, "Quality: " .. profiles[self.profile])
+    gui.set_text(self.enabled_label, self.enabled and "Effect: on" or "Effect: off")
+    gui.set_text(self.overlay_label, limits.vignette and "Vignette: on" or "Vignette: off")
+    gui.set_text(self.seed_label, "Seed: " .. self.seed)
+    gui.set_text(self.amount, mode[3] and string.format("%s: %.2f", mode[3], self.strength) or "")
+    gui.set_enabled(self.less, mode[3] ~= nil)
+    gui.set_enabled(self.more, mode[3] ~= nil)
+    gui.set_enabled(self.less_text, mode[3] ~= nil)
+    gui.set_enabled(self.more_text, mode[3] ~= nil)
+    if self.enabled and kind == "shader" then
+        local material, detail = key, limits.detail
+        if key == "membrane" or key == "bioluminescence" then
+            material, detail = "organic", key == "membrane" and 1 or 3
+        elseif key == "caustics" then
+            material, detail = "water", 4
+        elseif key == "aurora" then
+            material, detail = "atmosphere", 4
+        end
+        effects.apply(self.shader, material, 0, self.strength, detail, self.seed)
+    elseif self.enabled and kind == "raster" then
+        local rgba, w, h = raster.render(key, self.seed, self.strength)
+        if self.has_raster then gui.delete_texture("catalog_raster") end
+        assert(gui.new_texture("catalog_raster", w, h, "rgba", rgba, true))
+        self.has_raster = true
+        gui.set_texture(self.raster, "catalog_raster")
+        local scale = math.min(592 / w, 390 / h)
+        gui.set_size(self.raster, vmath.vector3(w * scale, h * scale, 0))
+    end
+end
+
+local function select_mode(self, index)
+    self.selected, self.enabled = index, true
+    show(self)
+    if self.smoke_stage then print("VCORE_SELECTED " .. modes[index][1]) end
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.selected, self.profile, self.seed, self.strength = 1, 2, 42, 0.65
+    self.enabled, self.buttons, self.tabs, self.vertices = true, {}, {}, {}
+    self.mark_pool = pools.new(function()
+        local node = box(center_x, center_y, 4, 4, foreground, "art")
+        gui.set_enabled(node, false)
+        return node
+    end, quality.profile("high").particles)
+    box(480, 320, 960, 640, vmath.vector4(0.021, 0.042, 0.072, 1), "background")
+    box(center_x, center_y, 604, 432, panel, "background")
+    label(44, 598, "DEFOLD VISUAL CORE", foreground)
+    label(44, 574, "Effect catalog", muted)
+    label(670, 578, "Select an effect", muted)
+    assert(gui.new_texture("quad", 1, 1, "rgba", string.char(255, 255, 255, 255), false))
+    self.shader = box(center_x, center_y, 600, 428, foreground, "art")
+    self.raster = box(center_x, center_y, 600, 428, foreground, "art")
+    self.overlay = box(center_x, center_y, 600, 428, foreground, "overlay")
+    self.pulse = box(center_x, center_y, 62, 62, vmath.vector4(0.27, 0.88, 0.78, 1), "art")
+    gui.set_texture(self.shader, "quad")
+    gui.set_texture(self.overlay, "quad")
+    effects.apply(self.overlay, "vignette", 0, 0.76, 1, 0)
+    self.camera_nodes = {}
+    local colors = {vmath.vector4(0.18,0.31,0.48,1),vmath.vector4(0.24,0.58,0.65,1),vmath.vector4(0.86,0.69,0.36,1)}
+    for i=1,3 do
+        self.camera_nodes[i]=box(center_x,center_y,200-i*38,36+i*16,colors[i],"art")
+    end
+    for i=1,PAGE_SIZE do
+        local slot=i
+        local node, text=button(self,786,548-(i-1)*35,234,31,"",function()
+            local index=self.page*PAGE_SIZE+slot
+            if modes[index] then select_mode(self,index) end
+        end)
+        self.tabs[i]={node=node,text=text}
+    end
+    button(self,714,104,75,34,"Prev",function()
+        select_mode(self,math.max(1,(self.page-1)*PAGE_SIZE+1))
+    end)
+    button(self,858,104,75,34,"Next",function()
+        local page=math.min(math.ceil(#modes/PAGE_SIZE)-1,self.page+1)
+        select_mode(self,page*PAGE_SIZE+1)
+    end)
+    self.page_label=label(751,60,"",muted)
+    local _, quality_text = button(self, 114, 94, 140, 42, "", function()
+        self.profile = self.profile % #profiles + 1
+        show(self)
+    end)
+    local _, enabled_text = button(self, 240, 94, 100, 42, "", function()
+        self.enabled = not self.enabled
+        show(self)
+    end)
+    local _, overlay_text = button(self, 366, 94, 140, 42, "", function()
+        if self.vignette == nil then self.vignette = self.limits.vignette end
+        self.vignette = not self.vignette
+        show(self)
+    end)
+    local _, seed_text = button(self, 503, 94, 116, 42, "", function()
+        self.seed = self.seed % 996 + 1
+        show(self)
+    end)
+    self.quality, self.enabled_label, self.overlay_label, self.seed_label =
+        quality_text, enabled_text, overlay_text, seed_text
+    self.less, self.less_text = button(self, 64, 42, 40, 36, "-", function()
+        self.strength = math.max(0, self.strength - 0.1)
+        show(self)
+    end)
+    self.more, self.more_text = button(self, 111, 42, 40, 36, "+", function()
+        self.strength = math.min(1, self.strength + 0.1)
+        show(self)
+    end)
+    self.amount = label(144, 42, "", muted)
+    show(self)
+    if sys.get_config_int("catalog.smoke", 0) == 1 then
+        self.smoke_elapsed, self.smoke_stage = 0, 0
+    end
+end
+
+local function draw_ring(self)
+    local n = self.limits.segments
+    local vertices = geometry.ring(self.vertices, n, 126, self.strength * 0.34, self.time * 2)
+    for i = 1, n do
+        local slot = pools.take(self.mark_pool)
+        if slot then
+            local first, next_index = 2 * i - 1, 2 * (i % n) + 1
+            local x, y = vertices[first], vertices[first + 1]
+            local nx, ny = vertices[next_index], vertices[next_index + 1]
+            local dx, dy = nx - x, ny - y
+            local node = slot.node
+            gui.set_color(node, foreground)
+            gui.set_position(node, vmath.vector3(center_x + (x + nx) / 2, center_y + (y + ny) / 2, 0))
+            gui.set_size(node, vmath.vector3(math.sqrt(dx * dx + dy * dy) + 1, 3, 0))
+            gui.set_rotation(node, vmath.vector3(0, 0, math.deg(math.atan2(dy, dx))))
+        end
+    end
+    pools.finish(self.mark_pool)
+end
+
+local weather_colors = {
+    rain = vmath.vector4(0.58,0.79,0.98,0.86),
+    snow = vmath.vector4(0.88,0.96,1.0,0.92),
+    sandstorm = vmath.vector4(0.91,0.67,0.38,0.82),
+    spores = vmath.vector4(0.48,1.0,0.73,0.9),
+}
+
+local function draw_weather(self,dt)
+    local state=self.weather_state
+    if not state then return end
+    local wind=state.kind=="sandstorm" and (55+110*self.strength) or (12+58*self.strength)
+    weather.update(state,dt,wind)
+    local base=weather_colors[state.kind]
+    local visible=weather.visible_count(state,self.strength)
+    for i=1,visible do
+        local p=state.particles[i]
+        local slot=pools.take(self.mark_pool)
+        if slot then
+            local node=slot.node
+            gui.set_position(node,vmath.vector3(center_x-300+p.x,center_y-214+p.y,0))
+            if state.kind=="rain" then
+                gui.set_size(node,vmath.vector3(p.length,p.size,0))
+                gui.set_rotation(node,vmath.vector3(0,0,math.deg(math.atan2(p.vy,p.vx))))
+            elseif state.kind=="sandstorm" then
+                gui.set_size(node,vmath.vector3(p.length,p.size,0))
+                gui.set_rotation(node,vmath.vector3(0,0,math.deg(math.atan2(p.vy,p.vx))))
+            else
+                gui.set_size(node,vmath.vector3(p.size,p.size,0))
+                gui.set_rotation(node,vmath.vector3())
+            end
+            local pulse=state.kind=="spores" and (0.55+0.45*math.sin(self.time*2.2+p.phase)) or 1
+            gui.set_color(node,vmath.vector4(base.x,base.y,base.z,base.w*p.alpha*pulse))
+        end
+    end
+    pools.finish(self.mark_pool)
+end
+
+local function draw_particles(self, dt)
+    local state = self.particle_state
+    self.burst_age = self.burst_age - dt
+    if self.burst_age <= 0 then
+        particles.burst(state, state.capacity, center_x, center_y, 40 + self.strength * 85, 1.4)
+        self.burst_age = 1.6
+    end
+    particles.update(state, dt)
+    for i = 1, state.count do
+        local slot = pools.take(self.mark_pool)
+        if slot then
+            local node, p = slot.node, state.particles[i]
+            gui.set_position(node, vmath.vector3(p.x, p.y, 0))
+            gui.set_size(node, vmath.vector3(5, 5, 0))
+            gui.set_rotation(node, vmath.vector3())
+            gui.set_color(node, vmath.vector4(0.37, 0.91, 0.80, 1 - p.age / p.life))
+        end
+    end
+    pools.finish(self.mark_pool)
+end
+
+function update(self, dt)
+    self.time = self.time + dt
+    local mode = modes[self.selected]
+    if self.enabled then
+        if mode[4] == "shader" then
+            local detail = self.limits.detail
+            if mode[1] == "membrane" then detail = 1
+            elseif mode[1] == "bioluminescence" then detail = 3
+            elseif mode[1] == "caustics" or mode[1] == "aurora" then detail = 4 end
+            effects.update(self.shader, self.time, self.strength, detail, self.seed)
+        elseif mode[1] == "geometry" then
+            draw_ring(self)
+        elseif mode[1] == "particles" then
+            draw_particles(self, dt)
+        elseif mode[4] == "weather" then
+            draw_weather(self,dt)
+        elseif mode[1] == "vegetation" then
+            local offset,angle=vegetation.sway(self.time,0.8,self.strength,self.seed*0.07)
+            gui.set_position(self.raster,vmath.vector3(center_x+offset,center_y+angle*0.35,0))
+            gui.set_rotation(self.raster,vmath.vector3(0,0,angle))
+        elseif mode[1] == "aquatic" then
+            local offsets,angles=vegetation.chain(self.time,0.65,self.strength,8,self.seed*0.07,1.05)
+            local tip=offsets[#offsets] or 0
+            local angle=angles[#angles] or 0
+            gui.set_position(self.raster,vmath.vector3(center_x+tip*5,center_y,0))
+            gui.set_rotation(self.raster,vmath.vector3(0,0,angle*0.45))
+        elseif mode[1] == "camera" then
+            local cycle=math.floor(self.time/2)
+            if cycle~=self.camera_cycle then
+                self.camera_cycle=cycle
+                camera_fx.shake(self.camera,18*self.strength,0.55,16,self.seed+cycle)
+                camera_fx.punch(self.camera,0.25*self.strength,0.55)
+            end
+            camera_fx.target(self.camera,math.sin(self.time*1.5)*95,0,1+0.1*math.sin(self.time))
+            local x,y,z,sx,sy=camera_fx.step(self.camera,dt)
+            for i,node in ipairs(self.camera_nodes) do
+                local dx,dy=parallax.offset(x-sx,y-sy,0,0,i*0.31,0.5)
+                gui.set_position(node,vmath.vector3(center_x+dx+sx,center_y+(i-2)*100+dy+sy,0))
+                gui.set_scale(node,vmath.vector3(z,z,1))
+            end
+        elseif mode[1] == "animation" then
+            local wave = animation.pulse(self.time, 0.4 + 2 * self.strength)
+            gui.set_scale(self.pulse, vmath.vector3(1 + wave, 1 + wave, 1))
+            gui.set_rotation(self.pulse, vmath.vector3(0, 0, wave * 70))
+        end
+    end
+    if self.smoke_elapsed then
+        self.smoke_elapsed = self.smoke_elapsed + dt
+        if self.smoke_elapsed >= 0.12 then
+            self.smoke_stage = self.smoke_stage + 1
+            self.smoke_elapsed = 0
+            if self.smoke_stage <= #modes then
+                self.selected = self.smoke_stage
+                show(self)
+                print("VCORE_MODE " .. modes[self.selected][1])
+            else
+                self.smoke_elapsed = nil
+                self.selected = 1
+                show(self)
+                print("VCORE_CATALOG_OK")
+            end
+        end
+    end
+end
+
+local function pick(self, x, y)
+    for _, item in ipairs(self.buttons) do
+        if gui.is_enabled(item.node) and gui.pick_node(item.node, x, y) then
+            item.callback()
+            return true
+        end
+    end
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("touch") and action.touch then
+        for _, touch in ipairs(action.touch) do
+            if touch.pressed and pick(self, touch.x, touch.y) then return true end
+        end
+    elseif action.pressed then
+        if action_id == hash("pick") then
+            return pick(self, action.x, action.y)
+        elseif action_id == hash("previous") or action_id == hash("next") then
+            local step = action_id == hash("previous") and -1 or 1
+            select_mode(self, (self.selected - 1 + step) % #modes + 1)
+            return true
+        end
+    end
+end

@@ -3,3 +3,19 @@ title = Defold Visual Core
 
 [library]
 include_dirs = visual_core
+
+[bootstrap]
+main_collection = /demo/catalog.collectionc
+
+[display]
+width = 960
+height = 640
+vsync = 1
+update_frequency = 60
+
+[input]
+game_binding = /demo/catalog.input_bindingc
+
+[android]
+package = org.magral.visualcore.catalog
+minimum_sdk_version = 26

@@ -1,0 +1,20 @@
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    print("LIGHT_PREVIEW_READY")
+end
+
+function on_input(self, action_id, action)
+    if action_id == nil then
+        local position = go.get_position()
+        position.x = action.x
+        position.y = action.y
+        go.set_position(position)
+    elseif action_id == hash("touch") and action.touch then
+        for _, touch in ipairs(action.touch) do
+            local position = go.get_position()
+            position.x = touch.x
+            position.y = touch.y
+            go.set_position(position)
+        end
+    end
+end

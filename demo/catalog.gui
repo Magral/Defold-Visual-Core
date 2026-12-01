@@ -1,0 +1,24 @@
+script: "/demo/catalog.gui_script"
+max_nodes: 256
+fonts { name: "default" font: "/builtins/fonts/default.font" }
+layers { name: "background" }
+layers { name: "art" }
+layers { name: "overlay" }
+layers { name: "controls" }
+materials { name: "noise" material: "/visual_core/materials/noise.material" }
+materials { name: "water" material: "/visual_core/materials/water.material" }
+materials { name: "tissue" material: "/visual_core/materials/tissue.material" }
+materials { name: "atmosphere" material: "/visual_core/materials/atmosphere.material" }
+materials { name: "vignette" material: "/visual_core/materials/vignette.material" }
+
+materials { name: "impact" material: "/visual_core/materials/impact.material" }
+materials { name: "slash" material: "/visual_core/materials/slash.material" }
+materials { name: "lightning" material: "/visual_core/materials/lightning.material" }
+materials { name: "biome_surface" material: "/visual_core/materials/biome_surface.material" }
+materials { name: "fire" material: "/visual_core/materials/fire.material" }
+materials { name: "smoke" material: "/visual_core/materials/smoke.material" }
+materials { name: "fog" material: "/visual_core/materials/fog.material" }
+materials { name: "dissolve" material: "/visual_core/materials/dissolve.material" }
+materials { name: "magic_circle" material: "/visual_core/materials/magic_circle.material" }
+materials { name: "cracks" material: "/visual_core/materials/cracks.material" }
+materials { name: "organic" material: "/visual_core/materials/organic.material" }
