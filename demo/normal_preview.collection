@@ -39,7 +39,7 @@ embedded_instances {
   id: "point_light"
   data: "components {\n"
   "  id: \"script\"\n"
-  "  component: \"/demo/light_preview.script\"\n"
+  "  component: \"/demo/normal_preview.script\"\n"
   "}\n"
   "embedded_components {\n"
   "  id: \"point_light\"\n"

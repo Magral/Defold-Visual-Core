@@ -56,7 +56,7 @@ async function main() {
         assert(!first.equals(second), 'Moving the point light should change the rendered sprites');
         assert.deepEqual(errors, []);
         if (screenshotPath) fs.writeFileSync(screenshotPath, second);
-        console.log('Defold 2D lighting runtime smoke passed');
+        console.log('Defold 2D normal-mapping runtime smoke passed');
     } finally {
         if (browser) await browser.close();
         await new Promise((resolve) => server.close(resolve));
