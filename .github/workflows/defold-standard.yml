@@ -1,0 +1,51 @@
+name: Стандарт Defold
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '29 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Проверить шаблон и обновление AGENTS.md
+        shell: bash
+        run: |
+          python3 -m unittest discover -s standards -p 'test_*.py' 2>&1 | tee standard-check.log
+          python3 standards/render.py --check standards/AGENTS.template.md 2>&1 | tee -a standard-check.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standard-check
+          path: standard-check.log
+          retention-days: 90
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: check
+    runs-on: ubuntu-latest
+    concurrency:
+      group: defold-standard-sync
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Открыть pull request с обновлениями
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DEFOLD_STANDARD_SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Добавьте секрет DEFOLD_STANDARD_SYNC_TOKEN по инструкции standards/README.md"
+            exit 1
+          fi
+          gh auth setup-git
+          python3 standards/sync.py 2>&1 | tee standard-sync.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standard-sync
+          path: standard-sync.log
+          retention-days: 90
