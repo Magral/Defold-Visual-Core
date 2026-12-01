@@ -15,6 +15,7 @@
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
 | [impact.material](visual_core/materials/impact.material), [slash.material](visual_core/materials/slash.material), [lightning.material](visual_core/materials/lightning.material) | Процедурные ударные волны, энергетические дуги и электрические разряды |
 | [biome_surface.material](visual_core/materials/biome_surface.material) | Процедурные поверхности четырёх биомных палитр без текстурных атласов |
+| [procedural_outline.lua](visual_core/procedural_outline.lua) | Генерация внешней обводки и мягкого свечения из альфа-маски спрайта |
 
 [Каталог API](docs/modules.md) описывает форматы входных данных и подключение в Defold. Шейдеры и материалы можно добавлять как отдельные компоненты вместе с ресурсами, от которых они зависят. Текущее освещение планет вычисляется в Lua при генерации текстуры.
 
@@ -36,7 +37,7 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 
 - [Подключение модулей](docs/modules.md)
 - [Аудит игр, источники и лицензии](docs/visual-audit.md)
-- [Функциональные проверки и профили качества](docs/performance.md)
+- [Функциональные проверки](docs/functional-checks.md)
 
 
 ## Динамическое 2D-освещение
@@ -61,3 +62,7 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 ## Процедурные эффекты окружения
 
 Новые GUI-материалы `fire`, `smoke`, `fog` и `dissolve` создают анимированные эффекты огня, дыма, низкого тумана и растворения без текстурных атласов. Они используют общий интерфейс `effects.apply/update`; примеры и ограничения описаны в [документации](docs/procedural-effects.md).
+
+## Контуры и свечение спрайтов
+
+`procedural_outline.lua` строит внешнюю обводку и отдельный мягкий glow-слой по альфа-маске RGBA-спрайта. Оба результата имеют прозрачные поля, пригодны для отображения под исходным спрайтом и могут быть кэшированы по исходному изображению и параметрам. [Документация](docs/procedural-outline.md).

@@ -4,6 +4,7 @@ local portrait = require "visual_core.species_portrait"
 local settlement = require "visual_core.settlement_art"
 local textures = require "visual_core.procedural_texture"
 local cache = require "visual_core.texture_cache"
+local outline = require "visual_core.procedural_outline"
 local surface_cache = cache.new(4, 4 * 128 * 128 * 8)
 
 local M = {}
@@ -25,6 +26,28 @@ function M.render(mode, seed, strength)
             surface_cache:put(key, entry, #color_pixels + #normal_pixels)
         end
         return mode == "surface_texture" and entry.color or entry.normal, 128, 128
+    elseif mode == "outline" or mode == "glow" then
+        local w, h = 64, 64
+        local pixels = {}
+        local shift = (seed % 5) - 2
+        for y = 0, h - 1 do
+            for x = 0, w - 1 do
+                local body = ((x - 32) / 19)^2 + ((y - 39) / 23)^2 <= 1
+                local head = ((x - 32) / 12)^2 + ((y - 16) / 12)^2 <= 1
+                local left_horn = ((x - (22 + shift)) / 5)^2 + ((y - 8) / 9)^2 <= 1
+                local right_horn = ((x - (42 + shift)) / 5)^2 + ((y - 8) / 9)^2 <= 1
+                local tail = ((x - 50) / 8)^2 + ((y - 46) / 5)^2 <= 1
+                local alpha = (body or head or left_horn or right_horn or tail) and 255 or 0
+                pixels[#pixels + 1] = string.char(210, 224, 240, alpha)
+            end
+        end
+        local source = table.concat(pixels)
+        local edge, halo, out_w, out_h = outline.generate(w, h, source, {
+            outline_width = 3, glow_radius = 20, padding = 20, glow_strength = strength,
+            outline_color = { r = 0.20, g = 0.88, b = 1.0 },
+            glow_color = { r = 0.08, g = 0.48, b = 1.0 },
+        })
+        return mode == "outline" and edge or halo, out_w, out_h
     elseif mode == "planet" then
         return planet.rasterize({ forest, ocean, ocean, forest }, { color, color, color, color },
             seed, 192, 128, { r = 0.09, g = 0.22, b = 0.38 }, strength >= 0.5,

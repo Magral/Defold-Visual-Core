@@ -30,6 +30,8 @@ local modes = {
     { "settlement", "Settlement panorama", "Era", "raster" },
     { "surface_texture", "Surface texture", "Relief", "raster" },
     { "surface_normal", "Surface normal map", "Relief", "raster" },
+    { "outline", "Sprite outline", "Width", "raster" },
+    { "glow", "Sprite glow", "Intensity", "raster" },
 }
 local profiles = { "low", "medium", "high" }
 local center_x, center_y = 346, 339

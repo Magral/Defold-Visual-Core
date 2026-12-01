@@ -91,16 +91,9 @@ if limits.geometry then geometry.ring(vertices, limits.segments, 24 * scale, 0.3
 particles.update(pool, dt)
 ```
 
-## Профили и статистика кадра
+## Профили визуальных эффектов
 
-`quality.profile` возвращает новый набор бюджета. Поля `noise`, `water`, `tissue`, `atmosphere`, `vignette` и `geometry` переопределяются независимо логическими значениями. `particles = false` обнуляет бюджет частиц. Примените эти поля при создании, обновлении и отрисовке.
-
-```lua
-local frame_stats = require "visual_core.frame_stats"
-local frames = frame_stats.new(180)
-frame_stats.push(frames, measured_frame_seconds)
-local fps, p95_ms, missed_60hz = frame_stats.report(frames)
-```
+`quality.profile` возвращает независимую таблицу настроек `low`, `medium` или `high`. Она задаёт художественную детализацию процедурного шума, число частиц и сегментов геометрии, а также состояние виньетки. Это пресеты внешнего вида; они не являются критериями производительности.
 
 
 ## Динамическое освещение 2D-спрайтов
@@ -154,3 +147,7 @@ GUI-материал `biome_surface` генерирует многослойну
 ## Огонь, дым, туман и растворение
 
 Материалы `fire`, `smoke`, `fog` и `dissolve` используют общий вызов `effects.apply/update`. Огонь и дым поднимаются по UV, туман смещает слои шума горизонтально, dissolve меняет порог шума по мере прогресса. Все эффекты возвращают предумноженную альфу и не требуют текстур. Параметр `time` для dissolve трактуется как время анимации, а не как абсолютный прогресс. См. [примеры](procedural-effects.md).
+
+## Контур и свечение спрайта
+
+`procedural_outline.generate(width, height, rgba, options)` принимает RGBA-изображение с альфа-маской и возвращает `outline_rgba, glow_rgba, output_width, output_height`. Используется двухпроходное расстояние до силуэта; результат расширяется padding, чтобы обводка не обрезалась. Цвета задаются компонентами 0–1. Подробнее: [генератор обводки](procedural-outline.md).

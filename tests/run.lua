@@ -2,7 +2,6 @@ local animation = require "visual_core.animation"
 local geometry = require "visual_core.geometry"
 local particles = require "visual_core.particles"
 local quality = require "visual_core.quality"
-local stats = require "visual_core.frame_stats"
 local raster = require "demo.raster"
 
 local function near(actual, expected)
@@ -46,13 +45,6 @@ assert(quality.profile("high").particles == 64 and quality.profile("high").vigne
 assert(not quality.profile("low").vignette and quality.profile("low", { vignette = true }).vignette)
 assert(not pcall(quality.profile, "unknown"))
 
-local frames = stats.new(3)
-assert(stats.report(frames) == nil)
-for _, dt in ipairs({ 0.2, 0.01, 0.01, 0.025 }) do stats.push(frames, dt) end
-local fps, p95, missed = stats.report(frames)
-near(fps, 3 / 0.045)
-near(p95, 25)
-assert(missed == 1)
 
 for _, mode in ipairs({ "planet", "space", "landscape", "palette", "portrait", "settlement" }) do
     local pixels, w, h = raster.render(mode, 42, 0.65)
