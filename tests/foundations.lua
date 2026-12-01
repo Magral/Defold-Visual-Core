@@ -1,0 +1,98 @@
+local Random = require "visual_core.random"
+local Noise = require "visual_core.noise"
+local Color = require "visual_core.color"
+local Raster = require "visual_core.raster"
+
+local function near(actual, expected, tolerance)
+    assert(math.abs(actual - expected) <= (tolerance or 1e-8),
+        tostring(actual) .. " ~= " .. tostring(expected))
+end
+
+local first, second = Random.new(42), Random.new(42)
+for _ = 1, 20 do
+    assert(first:next_integer() == second:next_integer(), "random streams diverged")
+end
+local parent_a, parent_b = Random.new(7), Random.new(7)
+local child_a, child_b = parent_a:fork("planet"), parent_b:fork("planet")
+assert(child_a:next_integer() == child_b:next_integer())
+assert(parent_a:next_integer() == parent_b:next_integer(), "fork consumed the parent stream")
+assert(Random.hash(42, "biome") == Random.hash(42, "biome"))
+assert(Random.hash(42, "biome") ~= Random.hash(42, "species"))
+local clone_source = Random.new(9)
+clone_source:next_integer()
+local clone = clone_source:clone()
+assert(clone:next_integer() == clone_source:next_integer())
+local shuffled_a = Random.new(5):shuffle({ 1, 2, 3, 4, 5 })
+local shuffled_b = Random.new(5):shuffle({ 1, 2, 3, 4, 5 })
+for index = 1, #shuffled_a do assert(shuffled_a[index] == shuffled_b[index]) end
+assert(Random.new(2):integer(-3, 3) >= -3)
+assert(Random.new(2):integer(-3, 3) <= 3)
+assert(not pcall(Random.new(1).integer, Random.new(1), 2, 1))
+
+local value = Noise.value(3.25, 7.75, 42)
+near(value, Noise.value(3.25, 7.75, 42))
+assert(value >= 0 and value <= 1)
+near(Noise.value(0.25, 0.75, 42, 4, 5),
+    Noise.value(4.25, 5.75, 42, 4, 5))
+local fractal = Noise.fbm(0.25, 0.75, 42, {
+    octaves = 4, frequency = 1, lacunarity = 2, persistence = 0.5,
+    period_x = 4, period_y = 5,
+})
+assert(fractal >= 0 and fractal <= 1)
+near(fractal, Noise.fbm(4.25, 5.75, 42, {
+    octaves = 4, frequency = 1, lacunarity = 2, persistence = 0.5,
+    period_x = 4, period_y = 5,
+}))
+local ridge = Noise.ridged(1.2, 3.4, 42)
+local cell = Noise.cellular(1.2, 3.4, 42)
+assert(ridge >= 0 and ridge <= 1 and cell >= 0 and cell <= 1)
+local wx, wy = Noise.warp(2, 3, 42, 0.5, 1)
+assert(wx ~= 2 or wy ~= 3)
+assert(not pcall(Noise.fbm, 1, 2, 3, { octaves = 9 }))
+
+local red = Color.from_hex("#FF0000")
+local blue = Color.from_hex("#0000FF80")
+local purple = Color.mix(red, blue, 0.5)
+near(purple.r, 0.5)
+near(purple.b, 0.5)
+near(blue.a, 128 / 255)
+assert(Color.to_hex(red) == "#FF0000")
+assert(Color.to_hex(blue, true) == "#0000FF80")
+local premultiplied = Color.premultiply(Color.new(1, 0.5, 0.25, 0.5))
+near(premultiplied.r, 0.5)
+near(premultiplied.g, 0.25)
+near(Color.unpremultiply(premultiplied).g, 0.5)
+near(Color.luminance(Color.new(1, 1, 1)), 1)
+local gradient = Color.gradient({
+    { at = 0, color = Color.new(0, 0, 0) },
+    { at = 1, color = Color.new(1, 1, 1) },
+}, 0.25)
+near(gradient.r, 0.25)
+
+local straight = string.char(200, 100, 50, 128)
+local premultiplied_bytes = Raster.premultiply(straight, 1, 1)
+local pr, pg, pb, pa = premultiplied_bytes:byte(1, 4)
+assert(pr == 100 and pg == 50 and pb == 25 and pa == 128)
+local restored = Raster.unpremultiply(premultiplied_bytes, 1, 1)
+local rr, rg, rb, ra = restored:byte(1, 4)
+assert(math.abs(rr - 200) <= 1 and math.abs(rg - 100) <= 1
+    and math.abs(rb - 50) <= 1 and ra == 128)
+
+local background = string.char(0, 0, 0, 255)
+local foreground = string.char(128, 0, 0, 128)
+local composite = Raster.composite(background, 1, 1, foreground, 1, 1)
+local cr, cg, cb, ca = composite:byte(1, 4)
+assert(cr == 128 and cg == 0 and cb == 0 and ca == 255)
+local scaled = Raster.resize_nearest(string.char(255, 0, 0, 255, 0, 255, 0, 255),
+    2, 1, 4, 1)
+assert(#scaled == 16)
+assert(scaled:sub(1, 4) == scaled:sub(5, 8))
+assert(scaled:sub(9, 12) == scaled:sub(13, 16))
+local cropped, crop_width, crop_height = Raster.crop(scaled, 4, 1, 1, 0, 2, 1)
+assert(#cropped == 8 and crop_width == 2 and crop_height == 1)
+local left, top, width, height = Raster.alpha_bounds(
+    string.char(0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 255),
+    4, 1)
+assert(left == 1 and top == 0 and width == 3 and height == 1)
+
+print("Visual Core universal foundation tests passed")
