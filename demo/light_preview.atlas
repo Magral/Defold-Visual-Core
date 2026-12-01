@@ -1,13 +1,4 @@
 images {
-  image: "/integration/eon/assets/events/evolution.jpg"
-}
-images {
-  image: "/integration/eon/assets/species/predator.png"
-}
-images {
-  image: "/integration/eon/assets/species/herbivore.png"
-}
-images {
-  image: "/integration/eon/assets/species/omnivore.png"
+  image: "/demo/assets/orb_color.png"
 }
 extrude_borders: 2
