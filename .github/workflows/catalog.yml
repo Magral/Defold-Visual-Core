@@ -62,6 +62,24 @@ jobs:
             --bundle-output "$RUNNER_TEMP/light-preview" build bundle
           NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/light-smoke.cjs \
             "$RUNNER_TEMP/light-preview/DefoldVisualCore" "$RUNNER_TEMP/light-preview.png"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform wasm-web --architectures wasm-web \
+            --variant debug --archive --settings tests/normal-preview.settings \
+            --bundle-output "$RUNNER_TEMP/normal-preview" build bundle
+          NODE_PATH="$RUNNER_TEMP/visual-tests/node_modules" node tests/normal-smoke.cjs \
+            "$RUNNER_TEMP/normal-preview/DefoldVisualCore" "$RUNNER_TEMP/normal-preview.png"
+      - name: Upload normal mapping preview
+        if: matrix.platform == 'wasm-web' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-core-normal-mapping-preview
+          path: ${{ runner.temp }}/normal-preview.png
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Validate the APK and ARM64 ELF
         if: matrix.platform == 'arm64-android'
-        run: python3 tests/check_apk.py "$RUNNER_TEMP/catalog"
+        run: |
+          python3 tests/check_apk.py "$RUNNER_TEMP/catalog"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform arm64-android --architectures arm64-android \
+            --variant debug --archive --bundle-format apk --settings tests/normal-preview.settings \
+            --bundle-output "$RUNNER_TEMP/normal-preview-android" build bundle
+          python3 tests/check_apk.py "$RUNNER_TEMP/normal-preview-android"

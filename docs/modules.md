@@ -110,3 +110,12 @@ local fps, p95_ms, missed_60hz = frame_stats.report(frames)
 Вершинный шейдер передаёт позицию спрайта в view space, а фрагментный рассчитывает ambient и Lambert diffuse для плоской нормали, направленной по +Z. В материале ограничено число одновременно вычисляемых направленных/точечных/spot источников: `MAX_LIGHT_COUNT = 4`. Ambient Light в этот лимит не входит.
 
 **Ограничения:** это базовое плоское освещение без normal map, теней, occlusion и specular. Точечные источники располагайте выше плоскости спрайтов по Z. Подробности и демонстрация — [2D lighting](lighting-2d.md).
+
+
+## Normal mapping 2D-спрайтов
+
+Материал `/visual_core/materials/sprite_normal_2d.material` добавляет к цветовой текстуре второй sampler `normal_sampler`. В Sprite назначьте два атласа: `texture_sampler` — цвет, `normal_sampler` — tangent-space normal map. Кадры в обоих атласах должны иметь одинаковые имена. Для этого используйте `rename_patterns`, например `_color=` и `_normal=`.
+
+Фрагментный шейдер восстанавливает tangent basis из производных позиции и UV (`dFdx`, `dFdy`), поэтому он учитывает вращение и масштаб спрайта в плоскости XY без дополнительных vertex attributes. Нормаль из текстуры переводится в view space и передаётся во встроенный `diffuse_lambert`. Используется до четырёх не-ambient источников света.
+
+**Ограничения:** материал рассчитан на плоские 2D-спрайты и один tangent-space normal map. Нет теней, parallax, specular, normal-map atlasing с разными UV-геометриями и трёхмерных деформаций. Для обычных объектов без карты нормалей остаётся более дешёвый `sprite_lit_2d`. Демонстрация двух текстур и источников света — `demo/normal_preview.collection`.

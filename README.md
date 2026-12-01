@@ -8,7 +8,8 @@
 | [procedural_identity.lua](visual_core/procedural_identity.lua) | Детерминированная палитра биомов из сида и климата |
 | [species_portrait.lua](visual_core/species_portrait.lua) | Портреты организмов из среды обитания и признаков |
 | [settlement_art.lua](visual_core/settlement_art.lua) | Иллюстрации поселений из биома, населения и технологической эпохи |
-| [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Динамическое освещение 2D-спрайтов через Light components Defold |
+| [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
+| [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
 
 [Каталог API](docs/modules.md) описывает форматы входных данных и подключение в Defold. Шейдеры и материалы можно добавлять как отдельные компоненты вместе с ресурсами, от которых они зависят. Текущее освещение планет вычисляется в Lua при генерации текстуры.
 
@@ -36,3 +37,8 @@ Workflow настроен на Defold 1.14.1, проверку ARM64 ABI, зап
 ## Динамическое 2D-освещение
 
 Материал `sprite_lit_2d` использует встроенную систему Light components Defold. Демонстрационная сцена `demo/light_preview.collection` показывает ambient, point и spot lighting; инструкция и ограничения описаны в [документации](docs/lighting-2d.md).
+
+
+## Normal mapping 2D
+
+Материал `sprite_normal_2d` использует второй sampler `normal_sampler` и tangent-space normal map. Для двух атласов задайте совпадающие имена кадров через `rename_patterns`; демонстрация находится в `demo/normal_preview.collection`, подробности — в [документации](docs/normal-mapping-2d.md).

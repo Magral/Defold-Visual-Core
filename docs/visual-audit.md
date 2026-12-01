@@ -26,3 +26,11 @@
 | Источник | Лицензия и решение |
 | --- | --- |
 | [Defold Basic Lights 2D](https://defold.com/examples/render/basic_lights_2d/) · [исходники](https://github.com/defold/examples/tree/master/render/basic_lights_2d) | CC0-1.0 по лицензии официального каталога примеров. Адаптированы вершинный/фрагментный шейдеры и материал с использованием встроенного `lighting.glsl`. Сцена демонстрирует Ambient, Point и Spot Lights. |
+
+
+## Normal mapping для 2D
+
+| Источник | Что использовано |
+| --- | --- |
+| [Defold multi-textured sprites](https://defold.com/manuals/sprite/#multi-textured-sprites) · [Multiple Sprite Samplers](https://github.com/defold/examples/tree/master/sprite/samplers) | Второй именованный sampler в Sprite-компоненте; цветовой и normal-атласы используют совпадающие frame IDs через rename patterns. |
+| [Defold built-in lighting.glsl](https://github.com/defold/defold/blob/dev/engine/engine/content/builtins/materials/lighting.glsl) | Штатный LightBuffer, ambient и Lambert diffuse. Новый материал не дублирует API источников света. |
