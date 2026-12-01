@@ -272,3 +272,10 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 ## Процедурный объём и рельеф
 
 [relief.lua](../visual_core/relief.lua) и [volume_sprite.lua](../visual_core/volume_sprite.lua) предоставляют общий 2.5D-рендерер карт высот и композицию органических и геометрических форм. [Контракт, параметры и примеры](volume-sprites.md).
+
+
+## Единый материал поверхностей 2D
+
+- [sprite_surface_2d.material](../visual_core/materials/sprite_surface_2d.material) объединяет normal mapping, динамические источники света, specular/roughness, ambient occlusion и emission.
+- [surface_material.lua](../visual_core/surface_material.lua) устанавливает material constants спрайта; [surface_map.lua](../visual_core/surface_map.lua) упаковывает specular, roughness, AO и emission в линейную RGBA8-карту.
+- [Подключение трёх sampler-ов, диапазоны параметров и пример](surface-material-2d.md).

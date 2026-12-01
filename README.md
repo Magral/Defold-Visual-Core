@@ -6,6 +6,7 @@
 | --- | --- |
 | [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
 | [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
+| [sprite_surface_2d.material](visual_core/materials/sprite_surface_2d.material) | Normal mapping, specular/roughness, AO и emission в одном мобильном материале; [API](docs/surface-material-2d.md) |
 | [random.lua](visual_core/random.lua) | Детерминированные RNG-потоки, независимые ветви seed, выбор и перемешивание |
 | [noise.lua](visual_core/noise.lua) | Value/fBm/ridged/cellular noise и domain warping для процедурных полей |
 | [color.lua](visual_core/color.lua) | Нормализованный RGBA, смешивание, градиенты, hex и premultiplied alpha |
@@ -115,3 +116,8 @@
 ### Процедурный объём и рельеф
 
 [relief.lua](visual_core/relief.lua) освещает произвольные карты высот, а [volume_sprite.lua](visual_core/volume_sprite.lua) создаёт объёмные формы из плавно соединённых эллипсов и капсул, с отверстиями, фактурой и картами нормалей. [Документация API](docs/volume-sprites.md).
+
+
+## Единый материал поверхностей 2D
+
+`sprite_surface_2d.material` объединяет normal maps, specular, roughness, ambient occlusion и emission; `surface_material.lua` управляет параметрами, `surface_map.lua` упаковывает карты каналов. [Документация и подключение](docs/surface-material-2d.md).
