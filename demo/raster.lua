@@ -209,7 +209,7 @@ function M.render(mode, seed, strength)
     elseif mode == "isometric_grid" then
         local width, height = 160, 128
         local tile_width, tile_height = 28, 16
-        local origin_x, origin_y = 80, 108
+        local origin_x, origin_y = 80, 100
         local palette_name = ({ "forest", "desert", "ice", "alien" })[seed % 4 + 1]
         local palettes = {
             forest = { top = { 66, 132, 82 }, edge = { 35, 78, 48 }, accent = { 126, 181, 104 } },
