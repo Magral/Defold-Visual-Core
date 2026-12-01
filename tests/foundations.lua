@@ -130,7 +130,7 @@ gui = {
 local texture = DynamicTexture.new("test_texture", 1, 1)
 assert(DynamicTexture.upload(texture, background, "revision-1"))
 assert(DynamicTexture.is_ready(texture) and #calls == 1 and calls[1][1] == "new")
-assert(calls[1][6] == true)
+assert(calls[1][7] == true)
 assert(not DynamicTexture.upload(texture, background, "revision-1") and #calls == 1)
 assert(DynamicTexture.upload(texture, foreground, "revision-2"))
 assert(#calls == 2 and calls[2][1] == "update")
@@ -141,7 +141,7 @@ assert(#calls == 3 and calls[3][1] == "update")
 assert(not pcall(DynamicTexture.new, "bad", 0, 1))
 local unflipped = DynamicTexture.new("unflipped", 1, 1, { flip_vertically = false })
 assert(DynamicTexture.upload(unflipped, background, "revision-1"))
-assert(calls[4][1] == "new" and calls[4][6] == false)
+assert(calls[4][1] == "new" and calls[4][7] == false)
 gui = previous_gui
 
 print("Visual Core universal foundation tests passed")
