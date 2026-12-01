@@ -50,6 +50,7 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
     options = options or {}
     local cloud_strength = clamp(tonumber(options.cloud_strength) or 1, 0, 1)
     local land_detail_scale = clamp(tonumber(options.land_detail_scale) or 1, 0.5, 3)
+    local coast_detail_scale = clamp(tonumber(options.coast_detail_scale) or 1, 0.5, 1.5)
     seed = math.floor(math.abs(tonumber(seed) or 1)) % 65521
     local terrain_salt = (seed + 2609) * 144269
     local detail_salt = (seed + 4099) * 144269
@@ -104,9 +105,10 @@ function M.rasterize(regions, colors, seed, width, height, ocean_color, biome_la
                     detail_y * 0.88 * land_detail_scale + 173, detail_salt, biome_layer)
                 local cloud = biome_layer and smooth_noise(detail_x * 0.24 + detail_y * 0.13 + 41,
                     detail_y * 0.58 - 17, cloud_salt) or 0
-                local broad_coast = (smooth_noise(detail_x * 0.52, detail_y * 0.52, coast_salt) - 0.5) * 0.30
+                local broad_coast = (smooth_noise(detail_x * 0.52, detail_y * 0.52, coast_salt) - 0.5) *
+                    0.30 * coast_detail_scale
                 local fine = smooth_noise(detail_x * 2.61, detail_y * 2.61, shore_salt) - 0.5
-                local shoreline = 0.5 + broad_coast + fine * 0.16
+                local shoreline = 0.5 + broad_coast + fine * 0.16 * coast_detail_scale
 
                 if land < shoreline then
                     local depth = clamp((shoreline - land) / math.max(0.18, shoreline), 0, 1)

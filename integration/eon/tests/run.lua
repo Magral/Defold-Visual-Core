@@ -2301,6 +2301,26 @@ test("planet surface cloud strength is optional and deterministic", function()
         "scaled terrain detail changed for the same seed")
     check(default ~= reduced, "cloud strength did not affect the planetary surface")
     check(reduced ~= detailed, "land detail scale did not affect the planetary surface")
+
+    local coastal_regions, coastal_colors = {}, {}
+    for y = 1, 8 do
+        for x = 1, 16 do
+            local id = (y - 1) * 16 + x
+            local land = x > 8
+            coastal_regions[id] = { id = id, x = x, y = y,
+                biome = land and "temperate_forest" or "ocean", elevation = 0.66, temperature = 0.56 }
+            coastal_colors[id] = land and { r = 0.18, g = 0.54, b = 0.28 }
+                or { r = 0.04, g = 0.18, b = 0.42 }
+        end
+    end
+    local smooth_coast = PlanetMap.rasterize(coastal_regions, coastal_colors, 92813, 128, 64,
+        ocean, true, nil, { cloud_strength = 0, coast_detail_scale = 1 })
+    local irregular_coast = PlanetMap.rasterize(coastal_regions, coastal_colors, 92813, 128, 64,
+        ocean, true, nil, { cloud_strength = 0, coast_detail_scale = 1.35 })
+    check(irregular_coast ~= smooth_coast, "coast detail scale did not shape the shoreline")
+    check(irregular_coast == PlanetMap.rasterize(coastal_regions, coastal_colors, 92813, 128, 64,
+        ocean, true, nil, { cloud_strength = 0, coast_detail_scale = 1.35 }),
+        "coast detail changed for the same seed")
 end)
 
 
