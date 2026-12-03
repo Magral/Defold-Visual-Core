@@ -18,6 +18,7 @@ local modes = {
     { "impact", "Impact shockwave", "Force", "shader" },
     { "slash", "Energy slash", "Arc", "shader" },
     { "lightning", "Electric discharge", "Power", "shader" },
+    { "light_rays", "Volumetric light rays", "Intensity", "shader" },
     { "biome_surface", "Procedural biome surface", "Layers", "shader" },
     { "fire", "Procedural fire", "Heat", "shader" },
     { "smoke", "Rising smoke", "Density", "shader" },

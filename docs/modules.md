@@ -54,6 +54,7 @@ local variation = flora_rng:float(0.9, 1.1)
 
 - [light_mask.lua](../visual_core/light_mask.lua) создаёт радиальные, конические и кольцевые маски света.
 - [shadow.lua](../visual_core/shadow.lua) создаёт мягкие контактные и высотные тени с проекцией от направления света.
+- [light_rays.material](../visual_core/materials/light_rays.material) рисует процедурные веерные лучи на локальном GUI-слое; [API и ограничения](light-rays.md).
 - [procedural_outline.lua](../visual_core/procedural_outline.lua) строит контур и мягкое свечение по альфа-маске спрайта.
 - [weather.lua](../visual_core/weather.lua) и [vegetation_motion.lua](../visual_core/vegetation_motion.lua) обеспечивают детерминированное движение частиц погоды и сегментной растительности.
 - [effects.lua](../visual_core/effects.lua) задаёт единый интерфейс применения и обновления GUI-материалов.

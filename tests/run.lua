@@ -51,6 +51,7 @@ assert(quality.profile("high").particles == 64 and quality.profile("high").vigne
 assert(not quality.profile("low").vignette and quality.profile("low", { vignette = true }).vignette)
 assert(quality.profile("high",{aurora=false}).aurora==false)
 assert(quality.profile("low").surface_material)
+assert(quality.profile("medium").light_rays)
 assert(not quality.profile("high", { surface_material = false }).surface_material)
 assert(not pcall(quality.profile, "unknown"))
 
