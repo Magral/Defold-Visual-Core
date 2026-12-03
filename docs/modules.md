@@ -48,6 +48,7 @@ local variation = flora_rng:float(0.9, 1.1)
 - [procedural_nature.lua](../visual_core/procedural_nature.lua) генерирует пиксельные деревья, папоротники, грибы, кристаллы, водоросли и кораллы.
 - [vegetation_field.lua](../visual_core/vegetation_field.lua) размещает растительность по seed с кластеризацией, минимальным расстоянием, масштабом и безопасными отступами.
 - [atmosphere_texture.lua](../visual_core/atmosphere_texture.lua) генерирует облачные и атмосферные RGBA-слои в нескольких погодных палитрах.
+- [Сборка планетарных слоёв](planetary-visuals.md) показывает совместную работу карт материала, рельефа, атмосферы и флоры.
 
 ## Эффекты и освещение
 
