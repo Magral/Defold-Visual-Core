@@ -76,3 +76,4 @@ assert(#field==12 and field_count==12)
 print("Visual Core Lua tests passed")
 
 require "tests.shared_runtime"
+require "tests.procedural_audio"

@@ -8,6 +8,7 @@
 
 - [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние.
 - [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
+- [procedural_audio.lua](../visual_core/procedural_audio.lua) создаёт детерминированные короткие WAV PCM-эффекты, ADSR-огибающие и ограничитель голосов; [API и пример](procedural-audio.md).
 - [color.lua](../visual_core/color.lua) использует нормализованные RGBA-каналы 0..1, смешивание, градиенты, преобразование hex/bytes и операции premultiplied alpha.
 - [raster.lua](../visual_core/raster.lua) работает с RGBA-строками: premultiply/unpremultiply, source-over композиция, nearest-neighbour масштабирование, crop и alpha bounds. Функция `composite` ожидает premultiplied-alpha у обоих входных буферов.
 
