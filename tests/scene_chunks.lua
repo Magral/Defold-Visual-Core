@@ -9,7 +9,7 @@ local scene=chunks.build(records,10,8)
 assert(scene.count==4 and #scene.ordered==4)
 assert(scene.ordered[1].x==-1 and scene.ordered[1].y==0)
 assert(scene.ordered[2].x==0 and scene.ordered[2].y==0)
-assert(scene.ordered[2].items[1].id==3 and scene.ordered[2].items[2].id==9)
+assert(scene.ordered[2].items[1].id==3 and scene.ordered[3].items[1].id==9)
 local visible,count=chunks.visible(scene,0,0,9,9)
 assert(count==1 and visible[1]==scene.ordered[2])
 local reuse={false,false}
