@@ -296,7 +296,8 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 
 ## Пространственный индекс и диагностика кадра
 
-- [spatial_grid.lua](../visual_core/spatial_grid.lua) — ограниченный точечный индекс для отбора видимых объектов.
+- [scene_chunks.lua](../visual_core/scene_chunks.lua) — статические описания визуальных объектов по чанкам, пересечение с камерой и выбор LOD/impostor; [API](scene-chunks.md).
+- [spatial_grid.lua](../visual_core/spatial_grid.lua) — ограниченный точечный индекс для подвижных объектов и отбора видимости.
 - [frame_metrics.lua](../visual_core/frame_metrics.lua) — окно интервалов update, FPS и P50/P95/P99.
 
 [API и примеры](shared-runtime.md) · [План расширения](expansion-roadmap.md).
