@@ -9,6 +9,7 @@
 - [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние.
 - [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
 - [procedural_audio.lua](../visual_core/procedural_audio.lua) создаёт детерминированные короткие WAV PCM-эффекты, ADSR-огибающие и ограничитель голосов; [API и пример](procedural-audio.md).
+- [geometry.lua](../visual_core/geometry.lua) задаёт кольца, кривые Безье и Catmull–Rom, а также равномерную по длине маршрута выборку; [API и пример](procedural-geometry.md).
 - [color.lua](../visual_core/color.lua) использует нормализованные RGBA-каналы 0..1, смешивание, градиенты, преобразование hex/bytes и операции premultiplied alpha.
 - [raster.lua](../visual_core/raster.lua) работает с RGBA-строками: premultiply/unpremultiply, source-over композиция, nearest-neighbour масштабирование, crop и alpha bounds. Функция `composite` ожидает premultiplied-alpha у обоих входных буферов.
 
@@ -285,7 +286,7 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 ## Индекс дополнительных универсальных модулей
 
 - [`effect_geometry.lua`](../visual_core/effect_geometry.lua) — построение сегментов лучей и нормализация прогресса зарядки.
-- [`geometry.lua`](../visual_core/geometry.lua) — переиспользуемые кольцевые контуры в плоском массиве вершин.
+- [`geometry.lua`](../visual_core/geometry.lua) — кольца, кривые Безье и Catmull–Rom, равномерная выборка маршрутов; [API](procedural-geometry.md).
 - [`isometric.lua`](../visual_core/isometric.lua) — проекция и обратная проекция сетки, выбор ромбов, ключ глубины и стабильная сортировка.
 - [`label_layout.lua`](../visual_core/label_layout.lua) — размещение экранных подписей с приоритетами, препятствиями и сохранением прежних позиций; [подробный API](label-layout.md).
 - [`particles.lua`](../visual_core/particles.lua) — ограниченный детерминированный пул частиц с burst и обновлением по dt.

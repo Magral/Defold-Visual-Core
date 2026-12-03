@@ -10,6 +10,7 @@
 | [random.lua](visual_core/random.lua) | Детерминированные RNG-потоки, независимые ветви seed, выбор и перемешивание |
 | [noise.lua](visual_core/noise.lua) | Value/fBm/ridged/cellular noise и domain warping для процедурных полей |
 | [procedural_audio.lua](visual_core/procedural_audio.lua) | Детерминированные WAV-эффекты: формы волн, частотный sweep, ADSR, шум и ограничитель голосов; [API](docs/procedural-audio.md) |
+| [geometry.lua](visual_core/geometry.lua) | Кольца, кривые Безье и Catmull–Rom, равномерная выборка маршрутов; [API](docs/procedural-geometry.md) |
 | [color.lua](visual_core/color.lua) | Нормализованный RGBA, смешивание, градиенты, hex и premultiplied alpha |
 | [raster.lua](visual_core/raster.lua) | RGBA-композиция, premultiply, crop, alpha bounds и nearest-neighbour scaling |
 | [palette_map.lua](visual_core/palette_map.lua) | Перекраска пиксельных спрайтов по палитре с сохранением прозрачности |
