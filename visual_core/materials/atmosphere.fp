@@ -10,6 +10,7 @@ void main()
     float time = effect_params.x;
     float detail = effect_params.z;
     float seed = effect_params.w;
+    // detail 5/6 shares the atmosphere material slot for local light rays.
     if (detail > 4.5) {
         vec2 ray = uv - vec2(0.5, 1.06);
         ray.x *= 1.3;
