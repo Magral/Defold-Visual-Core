@@ -66,6 +66,7 @@ local Pool = require "visual_core.gui_pool"
 local ObjectPool = require "visual_core.object_pool"
 local AudioVoices = require "visual_core.audio_voices"
 local GridSearch = require "visual_core.grid_search"
+local FixedStep = require "visual_core.fixed_step"
 local allocation = 0
 local group = Pool.new(function(_, index)
     allocation = allocation + 1
@@ -193,5 +194,32 @@ local no_path, _, unreachable = GridSearch.shortest_path(5, 3, 1, 1, 5, 1,
 assert(no_path == nil and unreachable == "unreachable")
 assert(not pcall(GridSearch.flood_fill, 0, 3, 1, 1, can_walk))
 assert(not pcall(GridSearch.shortest_path, 5, 3, 1, 1, 6, 1, can_walk))
+
+local fixed = FixedStep.new(0.1, 0.5, 3)
+local ticks = {}
+local steps, alpha, dropped = FixedStep.advance(fixed, 0.35, function(step, tick)
+    assert(math.abs(step - 0.1) < 1e-10)
+    ticks[#ticks + 1] = tick
+end)
+assert(steps == 3 and math.abs(alpha - 0.5) < 1e-8 and dropped == 0)
+steps, alpha, dropped = FixedStep.advance(fixed, 0.5, function(_, tick)
+    ticks[#ticks + 1] = tick
+end)
+assert(steps == 3 and math.abs(alpha - 0.5) < 1e-8)
+assert(math.abs(dropped - 0.2) < 1e-8)
+steps, alpha, dropped = FixedStep.advance(fixed, 1.2, function(_, tick)
+    ticks[#ticks + 1] = tick
+end)
+assert(steps == 3 and math.abs(alpha - 0.5) < 1e-8)
+assert(math.abs(dropped - 0.9) < 1e-8)
+assert(#ticks == 9 and ticks[1] == 1 and ticks[9] == 9)
+assert(not pcall(FixedStep.advance, fixed, -0.1, function() end))
+assert(not pcall(FixedStep.new, 0, 0.1, 4))
+assert(not pcall(FixedStep.new, 0.1, 0.05, 4))
+assert(not pcall(FixedStep.new, 0.1, 0.5, 1025))
+
+local tiny = FixedStep.new(1e-15, 1e-12, 4)
+local tiny_steps = FixedStep.advance(tiny, 0, function() end)
+assert(tiny_steps == 0)
 
 print("Visual Core runtime modules passed")
