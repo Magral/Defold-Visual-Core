@@ -20,7 +20,7 @@
 | [procedural_decal.lua](visual_core/procedural_decal.lua) | Пиксельные декали трещин, рун, ожогов, мха, луж и следов |
 | [gui_pool.lua](visual_core/gui_pool.lua) | Переиспользование GUI-узлов с ограничением ёмкости |
 | [pointer_capture.lua](visual_core/pointer_capture.lua), [touch_gestures.lua](visual_core/touch_gestures.lua), [virtual_joystick.lua](visual_core/virtual_joystick.lua) | Захват касания, tap/swipe/pinch и нормализованное направление; [UI API](docs/ui-input.md) |
-| [work_queue.lua](visual_core/work_queue.lua) | Ограниченная FIFO-очередь для пошаговых runtime-задач; [API](docs/work-queue.md) |
+| [object_pool.lua](visual_core/object_pool.lua) | Переиспользование Lua-объектов с лимитом созданных экземпляров; [API](docs/object-pool.md) |
 | [frame_metrics.lua](visual_core/frame_metrics.lua) | Окно frame-time с mean, FPS и P50/P95/P99; [замеры](docs/performance-measurement.md) |
 | [screen_layout.lua](visual_core/screen_layout.lua) | Safe Area и вписывание адаптивного интерфейса в разные экраны |
 | [label_layout.lua](visual_core/label_layout.lua) | Приоритетные экранные подписи без пересечений с HUD и объектами; [API](docs/label-layout.md) |

@@ -63,6 +63,7 @@ near(vy, 12)
 local enabled = {}
 gui = { set_enabled = function(node, value) enabled[node] = value end }
 local Pool = require "visual_core.gui_pool"
+local ObjectPool = require "visual_core.object_pool"
 local allocation = 0
 local group = Pool.new(function(_, index)
     allocation = allocation + 1
@@ -83,5 +84,41 @@ assert(enabled[second_slot.node] == true, "reused slots should be enabled")
 assert(allocation == 2)
 Pool.finish(group)
 assert(not pcall(Pool.new, nil))
+
+local made, prepared = 0, 0
+local objects = ObjectPool.new(function()
+    made = made + 1
+    return { id = made }
+end, 2, function(object)
+    prepared = prepared + 1
+    object.value = nil
+end)
+local object_a, object_b = ObjectPool.take(objects), ObjectPool.take(objects)
+assert(object_a.id == 1 and object_b.id == 2)
+object_a.value = "stale"
+assert(ObjectPool.take(objects) == nil)
+assert(made == 2 and prepared == 2)
+local created, leased, available = ObjectPool.stats(objects)
+assert(created == 2 and leased == 2 and available == 0)
+assert(ObjectPool.release(objects, object_a))
+assert(not ObjectPool.release(objects, object_a))
+assert(not ObjectPool.release(objects, {}))
+local reused = ObjectPool.take(objects)
+assert(reused == object_a and reused.value == nil)
+assert(made == 2 and prepared == 3)
+assert(ObjectPool.release(objects, reused))
+assert(ObjectPool.release(objects, object_b))
+created, leased, available = ObjectPool.stats(objects)
+assert(created == 2 and leased == 0 and available == 2)
+assert(not pcall(ObjectPool.new, nil, 1))
+assert(not pcall(ObjectPool.new, function() return {} end, -1))
+local empty = ObjectPool.new(function() return {} end, 0)
+assert(ObjectPool.take(empty) == nil)
+local failed = ObjectPool.new(function() return {} end, 1, function()
+    error("prepare failed")
+end)
+assert(not pcall(ObjectPool.take, failed))
+created, leased, available = ObjectPool.stats(failed)
+assert(created == 1 and leased == 0 and available == 1)
 
 print("Visual Core runtime modules passed")
