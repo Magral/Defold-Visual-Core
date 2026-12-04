@@ -14,6 +14,7 @@
 | [geometry.lua](visual_core/geometry.lua) | Кольца, кривые Безье и Catmull–Rom, равномерная выборка маршрутов; [API](docs/procedural-geometry.md) |
 | [scene_chunks.lua](visual_core/scene_chunks.lua) | Ограниченное разбиение визуальных описаний на чанки, отбор видимости, выбор LOD/impostor; [API](docs/scene-chunks.md) |
 | [grid_search.lua](visual_core/grid_search.lua) | Заполнение связной области и кратчайший путь по прямоугольной сетке; [API](docs/grid-search.md) |
+| [fixed_step.lua](visual_core/fixed_step.lua) | Ограниченный аккумулятор фиксированных шагов симуляции; [API](docs/fixed-step.md) |
 | [color.lua](visual_core/color.lua) | Нормализованный RGBA, смешивание, градиенты, hex и premultiplied alpha |
 | [raster.lua](visual_core/raster.lua) | RGBA-композиция, premultiply, crop, alpha bounds и nearest-neighbour scaling |
 | [palette_map.lua](visual_core/palette_map.lua) | Перекраска пиксельных спрайтов по палитре с сохранением прозрачности |
