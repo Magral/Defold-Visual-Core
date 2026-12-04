@@ -67,7 +67,7 @@ local variation = flora_rng:float(0.9, 1.1)
 
 ## Runtime-компоненты
 
-- [work_queue.lua](../visual_core/work_queue.lua) выполняет ограниченные срезы CPU-работ с FIFO и возвратом незавершённых задач; [API](work-queue.md).
+- [object_pool.lua](../visual_core/object_pool.lua) переиспользует временные Lua-объекты с конечным лимитом; [API](object-pool.md).
 
 - [gui_pool.lua](../visual_core/gui_pool.lua) переиспользует GUI-узлы с ограниченной ёмкостью.
 - [dynamic_texture.lua](../visual_core/dynamic_texture.lua) централизует создание и обновление динамических GUI-текстур; revision позволяет пропускать повторную загрузку неизменившегося буфера; invalidation помечает данные устаревшими, сохраняя созданный GPU-ресурс для безопасного обновления. Параметр `flip_vertically` настраивает ориентацию при загрузке.

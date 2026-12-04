@@ -70,6 +70,26 @@ end
 
 `visual_core.work_queue` распределяет CPU-задачи порциями между кадрами и ограничивает число ожидающих работ. Callback получает unit budget и возвращает `done, consumed_units`; незавершённая задача возвращается в конец FIFO. `run(queue, budget, max_jobs)` ограничивает суммарные операции и количество вызовов. Это бюджет единиц работы, а не времени в миллисекундах. Смотрите [подробный API](work-queue.md).
 
+## Пул временных Lua-объектов
+
+`object_pool` предназначен для повторно используемых записей в горячих участках кода. Задайте предел при создании пула, а `prepare` используйте для сброса полей при выдаче:
+
+```lua
+local Pool = require "visual_core.object_pool"
+local records = Pool.new(function() return {} end, 128, function(record)
+    record.x, record.y, record.age = nil, nil, nil
+end)
+
+local record = Pool.take(records)
+if record then
+    record.x, record.y = x, y
+    -- После последнего использования в этом кадре или событии:
+    Pool.release(records, record)
+end
+```
+
+Когда все объекты заняты, `take` возвращает `nil`; вызывающий код решает, можно ли пропустить необязательную работу. `release` возвращает `false` для чужих и уже освобождённых объектов. Пул не создаёт и не удаляет игровые объекты Defold. Для GUI-узлов используйте `gui_pool`.
+
 ## Проверки
 
 ```sh
