@@ -69,6 +69,7 @@ local GridSearch = require "visual_core.grid_search"
 local FixedStep = require "visual_core.fixed_step"
 local Random = require "visual_core.random"
 local Vector2 = require "visual_core.vector2"
+local SaveSlots = require "visual_core.save_slots"
 
 local weighted_entries = {
     { id = "never", chance = 0 },
@@ -246,6 +247,68 @@ mx, my = Vector2.rotate(1, 0, math.pi / 2)
 near(mx, 0); near(my, 1)
 assert(not pcall(Vector2.clamp_length, 1, 2, -1))
 assert(not pcall(Vector2.normalize, 0/0, 1))
+
+local disk = {}
+local function clone(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, item in pairs(value) do copy[key] = clone(item) end
+    return copy
+end
+local backend = {
+    load = function(path) return clone(disk[path]) end,
+    save = function(path, record) disk[path] = clone(record); return true end,
+}
+local function valid_profile(profile)
+    return type(profile) == "table" and type(profile.coins) == "number" and profile.coins >= 0
+end
+local store = SaveSlots.new(backend, { "profile.a", "profile.b" }, { validate = valid_profile })
+local empty_payload, empty_revision, empty_slot = store:load()
+assert(empty_payload == nil and empty_revision == 0 and empty_slot == nil)
+local ok, revision, slot = store:save({ coins = 10, items = { "wand" }, flags = { boss = true } })
+assert(ok and revision == 1 and slot == 1)
+ok, revision, slot = store:save({ coins = 25, items = { "wand", "orb" }, flags = { boss = true } })
+assert(ok and revision == 2 and slot == 2)
+local restored = SaveSlots.new(backend, { "profile.a", "profile.b" }, { validate = valid_profile })
+local payload, loaded_revision, loaded_slot = restored:load()
+assert(loaded_revision == 2 and loaded_slot == 2 and payload.coins == 25 and #payload.items == 2)
+local rejected, reason = restored:save({ coins = -1 })
+assert(not rejected and reason == "invalid_payload")
+assert(restored:save({ coins = 30 }))
+local tie_disk = {
+    ["profile.a"] = { format = 1, revision = 8, payload = { coins = 8 } },
+    ["profile.b"] = { format = 1, revision = 8, payload = { coins = 9 } },
+}
+local tie_backend = {
+    load = function(path) return clone(tie_disk[path]) end,
+    save = function() return true end,
+}
+local _, _, tie_slot = SaveSlots.new(tie_backend, { "profile.a", "profile.b" }):load()
+assert(tie_slot == 1, "equal revisions should prefer the first slot")
+
+local corrupt_disk = clone(disk)
+local corrupt_backend = {
+    load = function(path) return clone(corrupt_disk[path]) end,
+    save = function(path, record)
+        corrupt_disk[path] = clone(record)
+        corrupt_disk[path].payload.coins = "corrupt"
+        return true
+    end,
+}
+local guarded = SaveSlots.new(corrupt_backend, { "profile.a", "profile.b" }, { validate = valid_profile })
+local _, prior_revision, prior_slot = guarded:load()
+local saved, verify_reason = guarded:save({ coins = 999 })
+assert(not saved and verify_reason == "verify_failed")
+local _, committed_revision, committed_slot = guarded:committed()
+assert(committed_revision == prior_revision and committed_slot == prior_slot)
+local recovery = SaveSlots.new(backend, { "profile.a", "profile.b" }, { validate = valid_profile })
+local recovered, recovery_revision, recovery_slot = recovery:load()
+assert(recovered.coins == 30 and recovery_revision == 3 and recovery_slot == 1)
+local fallback, fallback_revision, fallback_slot =
+    SaveSlots.new(corrupt_backend, { "profile.a", "profile.b" }, { validate = valid_profile }):load()
+assert(fallback.coins == 30 and fallback_revision == 3 and fallback_slot == 1)
+assert(not pcall(SaveSlots.new, {}, { "a", "b" }))
+assert(not pcall(SaveSlots.new, backend, { "same", "same" }))
 
 local fixed = FixedStep.new(0.1, 0.5, 3)
 local ticks = {}
