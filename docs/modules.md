@@ -13,7 +13,7 @@
 - [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
 - [procedural_audio.lua](../visual_core/procedural_audio.lua) создаёт детерминированные короткие WAV PCM-эффекты и ADSR-огибающие; [API и пример](procedural-audio.md).
 - [audio_voices.lua](../visual_core/audio_voices.lua) ограничивает число коротких звуков и вытесняет активный голос только звуком с более высоким приоритетом; [API](audio-voices.md).
-- [geometry.lua](../visual_core/geometry.lua) задаёт кольца, кривые Безье и Catmull–Rom, равномерные маршруты и проверки 2D-пересечений; [API и пример](procedural-geometry.md).
+- [geometry.lua](../visual_core/geometry.lua) задаёт кольца, кривые Безье и Catmull–Rom, равномерные маршруты, поиск ближайшей точки с фильтром и проверки 2D-пересечений; [API и пример](procedural-geometry.md).
 - [color.lua](../visual_core/color.lua) использует нормализованные RGBA-каналы 0..1, смешивание, градиенты, преобразование hex/bytes и операции premultiplied alpha.
 - [raster.lua](../visual_core/raster.lua) работает с RGBA-строками: premultiply/unpremultiply, source-over композиция, nearest-neighbour масштабирование, crop и alpha bounds. Функция `composite` ожидает premultiplied-alpha у обоих входных буферов.
 
