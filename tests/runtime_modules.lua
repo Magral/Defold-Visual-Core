@@ -65,6 +65,7 @@ gui = { set_enabled = function(node, value) enabled[node] = value end }
 local Pool = require "visual_core.gui_pool"
 local ObjectPool = require "visual_core.object_pool"
 local AudioVoices = require "visual_core.audio_voices"
+local GridSearch = require "visual_core.grid_search"
 local allocation = 0
 local group = Pool.new(function(_, index)
     allocation = allocation + 1
@@ -159,5 +160,38 @@ local disabled = AudioVoices.new(backend, 0)
 local unavailable, unavailable_reason = AudioVoices.play(disabled, "/audio#x", 1)
 assert(not unavailable and unavailable_reason == "capacity")
 assert(not pcall(AudioVoices.new, {}, 2))
+
+local walls = { ["3:1"] = true, ["3:2"] = true }
+local function can_walk(x, y) return not walls[x .. ":" .. y] end
+local reachable, reachable_count, complete =
+    GridSearch.flood_fill(5, 3, 1, 1, can_walk)
+assert(complete and reachable_count == 13)
+assert(reachable[3][3] and not reachable[1][3])
+local path, discovered, status =
+    GridSearch.shortest_path(5, 3, 1, 1, 5, 1, can_walk)
+assert(status == "found" and discovered >= #path and #path == 9)
+for i, point in ipairs(path) do
+    assert(can_walk(point.x, point.y))
+    if i > 1 then
+        local prior = path[i - 1]
+        assert(math.abs(point.x - prior.x) + math.abs(point.y - prior.y) == 1)
+    end
+end
+local same, _, same_status = GridSearch.shortest_path(5, 3, 2, 1, 2, 1, can_walk)
+assert(same_status == "found" and #same == 1)
+local blocked, blocked_count, blocked_status =
+    GridSearch.shortest_path(5, 3, 3, 1, 5, 1, can_walk)
+assert(blocked == nil and blocked_count == 0 and blocked_status == "blocked")
+local limited, _, limit_status =
+    GridSearch.shortest_path(5, 3, 1, 1, 5, 1, can_walk, 1)
+assert(limited == nil and limit_status == "limit")
+local partial, _, flood_complete = GridSearch.flood_fill(5, 3, 1, 1, can_walk, 1)
+assert(not flood_complete and partial[1][1])
+local isolated_walls = { ["2:1"] = true, ["2:2"] = true, ["2:3"] = true }
+local no_path, _, unreachable = GridSearch.shortest_path(5, 3, 1, 1, 5, 1,
+    function(x, y) return not isolated_walls[x .. ":" .. y] end)
+assert(no_path == nil and unreachable == "unreachable")
+assert(not pcall(GridSearch.flood_fill, 0, 3, 1, 1, can_walk))
+assert(not pcall(GridSearch.shortest_path, 5, 3, 1, 1, 6, 1, can_walk))
 
 print("Visual Core runtime modules passed")
