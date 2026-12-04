@@ -33,6 +33,7 @@ lua5.1 tests/vegetation_field.lua
 lua5.1 tests/label_layout.lua
 lua5.1 tests/volume_sprite.lua
 lua5.1 tests/surface_material.lua
+lua5.1 tests/procedural_audio.lua
 ```
 
 Используйте Bob **1.14.1** и JDK **25** для сборки. APK, создаваемые CI для проверки упаковки, остаются временными артефактами заданий и не публикуются.
