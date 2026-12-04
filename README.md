@@ -25,6 +25,7 @@
 | [animation.lua](visual_core/animation.lua) | Универсальные easing-кривые, smoothstep, pulse и frame-rate independent damping |
 | [jelly_motion.lua](visual_core/jelly_motion.lua) и [organic_motion.lua](visual_core/organic_motion.lua) | Пружинная деформация, дыхание, реакция на урон и поглощение |
 | [impact.material](visual_core/materials/impact.material), [slash.material](visual_core/materials/slash.material), [lightning.material](visual_core/materials/lightning.material) | Процедурные ударные волны, энергетические дуги и электрические разряды |
+| [atmosphere.material](visual_core/materials/atmosphere.material) | Диск, атмосфера, aurora и лучи света в режимах detail=1–5; [API лучей](docs/light-rays.md) |
 | [biome_surface.material](visual_core/materials/biome_surface.material) | Процедурные поверхности четырёх биомных палитр без текстурных атласов |
 | [procedural_outline.lua](visual_core/procedural_outline.lua) | Генерация внешней обводки и мягкого свечения из альфа-маски спрайта |
 | [procedural_nature.lua](visual_core/procedural_nature.lua) и [vegetation_field.lua](visual_core/vegetation_field.lua) | Процедурные растения, кораллы, минералы и детерминированное размещение объектов в биоме |

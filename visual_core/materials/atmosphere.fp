@@ -10,6 +10,30 @@ void main()
     float time = effect_params.x;
     float detail = effect_params.z;
     float seed = effect_params.w;
+    // detail 5/6 shares the atmosphere material slot for local light rays.
+    if (detail > 4.5) {
+        vec2 ray = uv - vec2(0.5, 1.06);
+        ray.x *= 1.3;
+        float radius = length(ray);
+        float angle = atan(ray.x, -ray.y);
+        float fan = 1.0 - smoothstep(0.42, 0.94, abs(angle));
+        float broad = 0.5 + 0.5 * sin(angle * 10.0 + seed + sin(time * 0.18));
+        float narrow = 0.5 + 0.5 * sin(angle * 27.0 + sin(angle * 5.0 + seed) * 2.2 - time * 0.11);
+        float rays = pow(broad, 8.0) * 0.58 + pow(narrow, 15.0) * 0.42;
+        float variation = value_noise(vec2(angle * 11.0 + seed, radius * 2.8 - time * 0.08));
+        rays *= 0.76 + variation * 0.42;
+        if (detail > 5.5) {
+            float dust = value_noise(vec2(uv.x * 36.0 + seed, uv.y * 22.0 - time * 0.025));
+            rays += pow(max(0.0, dust - 0.76) * 4.1, 3.0) * 0.11;
+        }
+        float fade = exp(-radius * 1.28) * fan * smoothstep(0.0, 0.22, 1.0 - uv.y);
+        float pulse = 0.88 + 0.12 * sin(time * 0.7 + seed);
+        float alpha = clamp(rays * fade * strength * 0.66 * pulse, 0.0, 0.72);
+        vec3 color = mix(vec3(0.96, 0.67, 0.32), vec3(0.56, 0.86, 1.0),
+            clamp(0.35 + broad * 0.55 + (detail > 5.5 ? 0.12 : 0.0), 0.0, 1.0));
+        out_color = vec4(color * alpha, alpha);
+        return;
+    }
     if (detail > 3.5) {
         vec2 p = uv * 2.0 - 1.0;
         float horizon = smoothstep(-0.95, -0.60, p.y) * (1.0 - smoothstep(0.72, 0.98, p.y));
