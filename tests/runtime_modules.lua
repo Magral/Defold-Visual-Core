@@ -299,7 +299,7 @@ local guarded = SaveSlots.new(corrupt_backend, { "profile.a", "profile.b" }, { v
 local _, prior_revision, prior_slot = guarded:load()
 local saved, verify_reason = guarded:save({ coins = 999 })
 assert(not saved and verify_reason == "verify_failed")
-local _, committed_revision, committed_slot = guarded:committed()
+local committed_revision, committed_slot = guarded:committed()
 assert(committed_revision == prior_revision and committed_slot == prior_slot)
 local recovery = SaveSlots.new(backend, { "profile.a", "profile.b" }, { validate = valid_profile })
 local recovered, recovery_revision, recovery_slot = recovery:load()
