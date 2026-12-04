@@ -42,6 +42,7 @@ jobs:
           lua5.1 tests/vegetation_field.lua
           lua5.1 tests/label_layout.lua
           lua5.1 tests/mobile_input.lua
+          lua5.1 tests/work_queue.lua
           lua5.1 tests/volume_sprite.lua
           lua5.1 tests/surface_material.lua
 
