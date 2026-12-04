@@ -78,3 +78,4 @@ print("Visual Core Lua tests passed")
 require "tests.shared_runtime"
 require "tests.procedural_audio"
 require "tests.geometry"
+require "tests.scene_chunks"
