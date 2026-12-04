@@ -11,7 +11,7 @@
 | [noise.lua](visual_core/noise.lua) | Value/fBm/ridged/cellular noise и domain warping для процедурных полей |
 | [procedural_audio.lua](visual_core/procedural_audio.lua) | Детерминированные WAV-эффекты: формы волн, частотный sweep, ADSR и шум; [API](docs/procedural-audio.md) |
 | [audio_voices.lua](visual_core/audio_voices.lua) | Ограничение one-shot голосов и вытеснение по приоритету; [API](docs/audio-voices.md) |
-| [geometry.lua](visual_core/geometry.lua) | Кольца, кривые Безье и Catmull–Rom, равномерная выборка маршрутов; [API](docs/procedural-geometry.md) |
+| [geometry.lua](visual_core/geometry.lua) | Кривые, маршруты и проверки 2D-пересечений; [API](docs/procedural-geometry.md) |
 | [scene_chunks.lua](visual_core/scene_chunks.lua) | Ограниченное разбиение визуальных описаний на чанки, отбор видимости, выбор LOD/impostor; [API](docs/scene-chunks.md) |
 | [grid_search.lua](visual_core/grid_search.lua) | Заполнение связной области и кратчайший путь по прямоугольной сетке; [API](docs/grid-search.md) |
 | [fixed_step.lua](visual_core/fixed_step.lua) | Ограниченный аккумулятор фиксированных шагов симуляции; [API](docs/fixed-step.md) |
