@@ -7,6 +7,7 @@
 ## Универсальные базовые инструменты
 
 - [grid_search.lua](../visual_core/grid_search.lua) находит связную область, кратчайший путь и ближайшую проходимую клетку; [API](grid-search.md).
+- [vector2.lua](../visual_core/vector2.lua) предоставляет векторную длину, нормализацию, ограничение скорости и движение к точке без создания таблиц; [API](vector2.md).
 
 - [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние. `weighted_pick(entries, weight_key)` выбирает элемент пропорционально его неотрицательному весу; [API](weighted-selection.md).
 - [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
