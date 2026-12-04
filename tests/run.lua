@@ -74,3 +74,5 @@ local field,field_count=vegetation_field.generate(42,128,96,{count=12,min_distan
 assert(#field==12 and field_count==12)
 
 print("Visual Core Lua tests passed")
+
+require "tests.shared_runtime"

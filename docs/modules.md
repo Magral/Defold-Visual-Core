@@ -291,3 +291,10 @@ local draw_order = iso.sort(objects) -- objects use tile_x / tile_y ground ancho
 - [`quality.lua`](../visual_core/quality.lua) — профили low/medium/high и независимые флаги включения эффектов.
 - [`texture_atlas.lua`](../visual_core/texture_atlas.lua) — детерминированная упаковка RGBA-кадров с экструзией краёв.
 - [`water_motion.lua`](../visual_core/water_motion.lua) — процедурное поле течения и зацикливание координат.
+
+## Пространственный индекс и диагностика кадра
+
+- [spatial_grid.lua](../visual_core/spatial_grid.lua) — ограниченный точечный индекс для отбора видимых объектов.
+- [frame_metrics.lua](../visual_core/frame_metrics.lua) — окно интервалов update, FPS и P50/P95/P99.
+
+[API и примеры](shared-runtime.md) · [План расширения](expansion-roadmap.md).
