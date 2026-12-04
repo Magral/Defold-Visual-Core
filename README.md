@@ -7,7 +7,7 @@
 | [sprite_lit_2d.material](visual_core/materials/sprite_lit_2d.material) | Лёгкое плоское динамическое освещение 2D-спрайтов |
 | [sprite_normal_2d.material](visual_core/materials/sprite_normal_2d.material) | Тангенциальные normal maps для объёмного освещения 2D-спрайтов |
 | [sprite_surface_2d.material](visual_core/materials/sprite_surface_2d.material) | Normal mapping, specular/roughness, AO и emission в одном мобильном материале; [API](docs/surface-material-2d.md) |
-| [random.lua](visual_core/random.lua) | Детерминированные RNG-потоки, независимые ветви seed, выбор и перемешивание |
+| [random.lua](visual_core/random.lua) | Детерминированные RNG-потоки, независимые ветви seed, обычный и взвешенный выбор, перемешивание |
 | [noise.lua](visual_core/noise.lua) | Value/fBm/ridged/cellular noise и domain warping для процедурных полей |
 | [procedural_audio.lua](visual_core/procedural_audio.lua) | Детерминированные WAV-эффекты: формы волн, частотный sweep, ADSR и шум; [API](docs/procedural-audio.md) |
 | [audio_voices.lua](visual_core/audio_voices.lua) | Ограничение one-shot голосов и вытеснение по приоритету; [API](docs/audio-voices.md) |

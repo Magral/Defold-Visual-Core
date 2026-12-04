@@ -8,7 +8,7 @@
 
 - [grid_search.lua](../visual_core/grid_search.lua) находит связную область, кратчайший путь и ближайшую проходимую клетку; [API](grid-search.md).
 
-- [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние.
+- [random.lua](../visual_core/random.lua) создаёт независимые детерминированные RNG-потоки. `fork(label)` получает повторяемую дочернюю последовательность, не расходуя состояние родителя; `clone()` копирует текущее состояние. `weighted_pick(entries, weight_key)` выбирает элемент пропорционально его неотрицательному весу; [API](weighted-selection.md).
 - [noise.lua](../visual_core/noise.lua) предоставляет непрерывные 2D value noise, fBm, ridged noise, cellular noise и domain warping. Для бесшовных полей задаются целочисленные `period_x` и `period_y`.
 - [procedural_audio.lua](../visual_core/procedural_audio.lua) создаёт детерминированные короткие WAV PCM-эффекты и ADSR-огибающие; [API и пример](procedural-audio.md).
 - [audio_voices.lua](../visual_core/audio_voices.lua) ограничивает число коротких звуков и вытесняет активный голос только звуком с более высоким приоритетом; [API](audio-voices.md).
