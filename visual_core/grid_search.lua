@@ -118,4 +118,49 @@ function M.shortest_path(width, height, start_x, start_y,
     return nil, discovered, "unreachable"
 end
 
+
+function M.nearest_walkable(width, height, origin_x, origin_y, walkable, max_radius)
+    assert(integer(width, 1) and integer(height, 1)
+        and width * height <= MAX_CELLS, "grid dimensions must contain 1–1000000 cells")
+    assert(integer(origin_x, 1) and origin_x <= width
+        and integer(origin_y, 1) and origin_y <= height,
+        "origin cell is outside the grid")
+    assert(type(walkable) == "function", "walkable must be a function")
+    if max_radius == nil then max_radius = math.max(width, height) end
+    assert(integer(max_radius, 0) and max_radius <= math.max(width, height),
+        "max_radius must be from 0 to the largest grid dimension")
+
+    if walkable(origin_x, origin_y) then return origin_x, origin_y, 0 end
+
+    for radius = 1, max_radius do
+        local left, right = origin_x - radius, origin_x + radius
+        local top, bottom = origin_y - radius, origin_y + radius
+        local first_x, last_x = math.max(1, left), math.min(width, right)
+
+        -- Visit the perimeter clockwise: top, right, bottom, then left.
+        if top >= 1 then
+            for x = first_x, last_x do
+                if walkable(x, top) then return x, top, radius end
+            end
+        end
+        if right <= width then
+            for y = math.max(1, top + 1), math.min(height, bottom) do
+                if walkable(right, y) then return right, y, radius end
+            end
+        end
+        if bottom <= height then
+            for x = last_x - 1, first_x, -1 do
+                if walkable(x, bottom) then return x, bottom, radius end
+            end
+        end
+        if left >= 1 then
+            for y = math.min(height, bottom - 1), math.max(1, top + 1), -1 do
+                if walkable(left, y) then return left, y, radius end
+            end
+        end
+    end
+
+    return nil, nil
+end
+
 return M

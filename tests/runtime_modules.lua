@@ -194,6 +194,16 @@ local no_path, _, unreachable = GridSearch.shortest_path(5, 3, 1, 1, 5, 1,
 assert(no_path == nil and unreachable == "unreachable")
 assert(not pcall(GridSearch.flood_fill, 0, 3, 1, 1, can_walk))
 assert(not pcall(GridSearch.shortest_path, 5, 3, 1, 1, 6, 1, can_walk))
+local nearest_x, nearest_y, nearest_radius =
+    GridSearch.nearest_walkable(5, 3, 3, 1, can_walk, 1)
+assert(nearest_x == 4 and nearest_y == 1 and nearest_radius == 1)
+nearest_x, nearest_y, nearest_radius =
+    GridSearch.nearest_walkable(5, 3, 1, 1, can_walk, 0)
+assert(nearest_x == 1 and nearest_y == 1 and nearest_radius == 0)
+local absent_x, absent_y = GridSearch.nearest_walkable(5, 3, 2, 2,
+    function() return false end, 2)
+assert(absent_x == nil and absent_y == nil)
+assert(not pcall(GridSearch.nearest_walkable, 5, 3, 1, 1, can_walk, 6))
 
 local fixed = FixedStep.new(0.1, 0.5, 3)
 local ticks = {}
