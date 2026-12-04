@@ -1,0 +1,18 @@
+# Внешние библиотеки Defold
+
+Проверено 2026-12-04 по официальному [Defold Asset Portal](https://defold.com/assets/) и публичным GitHub-репозиториям. Это каталог зависимостей для проектов; сторонний код не копируется в Visual Core. Используйте закреплённый release/tag и сверяйте поддерживаемые платформы перед подключением.
+
+| Пакет | Когда пригодится | Связь с Visual Core | Лицензия / источник |
+| --- | --- | --- | --- |
+| [Defold Tweener](https://defold.com/assets/defold-tweener/) | Ручные tween-значения, easing, callback-и и собственная частота обновления. Удобен для последовательных UI- и игровых переходов. | `visual_core.animation` содержит чистые `lerp`, `damp`, `pulse` и easing-помощники, но не ведёт список активных tween-ов и последовательностей. Подключать отдельно, если нужна такая оркестрация. | MIT: [Insality/defold-tweener](https://github.com/Insality/defold-tweener/blob/master/LICENSE) |
+| [Flow](https://defold.com/assets/flow/) | Flexbox-подобная раскладка, декларативные runtime GUI-компоненты, навигация между экранами и markdown. | Дополняет низкоуровневые `screen_layout`, `label_layout` и `gui_pool`; это самостоятельный подход к UI. Asset Portal указывает MIT и release 1.0.0: [Pause-Games/flow](https://github.com/Pause-Games/flow). |
+| [Druid](https://defold.com/assets/druid/) | Готовые UI-компоненты: кнопки, списки, поля ввода и другие контролы. | Более высокий слой над GUI API. Имеет смысл для проектов с большим числом экранов и интерактивных контролов; не добавлять в Visual Core как обязательную зависимость. | MIT: [Insality/druid](https://github.com/Insality/druid) |
+| [Acid Rain](https://defold.com/assets/acidrain/) | Частицы как отдельные game objects: flipbook-анимация, физическое движение и столкновения. | `visual_core.weather` моделирует ограниченные экранные частицы без game objects и физики; эти решения не дублируют друг друга. Acid Rain уместен для физических осколков, монет и ударных частиц. | MIT: [approboGames/AcidRain](https://github.com/approboGames/AcidRain/blob/master/License.md) |
+| [A* Path Finding](https://defold.com/assets/apathfinding/) | Графовый A* на MicroPather в native extension, когда нужен поиск по большим или взвешенным графам. | `grid_search` покрывает flood fill, ближайшую проходимую клетку и кратчайший путь для небольших невзвешенных сеток. Для текущих комнат этого достаточно; A* потребует проверки сборки расширения для каждой целевой платформы. | MIT License; Asset Portal указывает v1.2.3: [selimanac/defold-astar](https://github.com/selimanac/defold-astar). |
+| [def-behavior-tree](https://defold.com/assets/def-behavior-tree/) | Сложный NPC AI в виде event-driven дерева, которое можно сохранять и восстанавливать. | Visual Core не хранит игровые правила ИИ. Использовать зависимость непосредственно в игре, если собственные состояния противников становятся трудны для поддержки. | MIT: [s-kania/def-behavior-tree](https://github.com/s-kania/def-behavior-tree), release 1.0.0. |
+
+## Отбор и подключение
+
+Встроенные `gui.animate`, `go.animate` и ParticleFX уже закрывают базовые tween- и emitter-задачи. Внешние пакеты добавляют управление последовательностями, декларативные UI или физические частицы. Выбирайте их по конкретной потребности игры, фиксируйте версию в `game.project` и включайте лицензию в проверку выпуска. Не добавляйте стороннюю зависимость в Visual Core только ради того, чтобы она оказалась в каталоге.
+
+Внешнее предложение Actions Animation Library ([d954mas/defold-actions](https://github.com/d954mas/defold-actions)) найдено в сообществе, но в корне репозитория не обнаружен файл лицензии. Код из него не переносился; перед включением в игру нужно отдельно выяснить условия использования.
