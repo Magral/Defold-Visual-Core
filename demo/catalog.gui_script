@@ -56,6 +56,7 @@ local modes = {
     { "volume_form", "Dimensional organic form", "Depth", "raster" },
     { "volume_normal", "Dimensional normal map", "Depth", "raster" },
     { "volume_sphere", "Spherical relief", "Depth", "raster" },
+    { "light_rays", "Volumetric light rays", "Intensity", "shader" },
 }
 local PAGE_SIZE = 12
 local profiles = { "low", "medium", "high" }
@@ -133,7 +134,9 @@ local function show(self)
     gui.set_enabled(self.more_text, mode[3] ~= nil)
     if self.enabled and kind == "shader" then
         local material, detail = key, limits.detail
-        if key == "membrane" or key == "bioluminescence" then
+        if key == "light_rays" then
+            material, detail = "atmosphere", 5
+        elseif key == "membrane" or key == "bioluminescence" then
             material, detail = "organic", key == "membrane" and 1 or 3
         elseif key == "caustics" then
             material, detail = "water", 4
@@ -319,7 +322,8 @@ function update(self, dt)
     if self.enabled then
         if mode[4] == "shader" then
             local detail = self.limits.detail
-            if mode[1] == "membrane" then detail = 1
+            if mode[1] == "light_rays" then detail = 5
+            elseif mode[1] == "membrane" then detail = 1
             elseif mode[1] == "bioluminescence" then detail = 3
             elseif mode[1] == "caustics" or mode[1] == "aurora" then detail = 4 end
             effects.update(self.shader, self.time, self.strength, detail, self.seed)
