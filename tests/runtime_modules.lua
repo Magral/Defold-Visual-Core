@@ -64,6 +64,7 @@ local enabled = {}
 gui = { set_enabled = function(node, value) enabled[node] = value end }
 local Pool = require "visual_core.gui_pool"
 local ObjectPool = require "visual_core.object_pool"
+local AudioVoices = require "visual_core.audio_voices"
 local allocation = 0
 local group = Pool.new(function(_, index)
     allocation = allocation + 1
@@ -120,5 +121,43 @@ end)
 assert(not pcall(ObjectPool.take, failed))
 created, leased, available = ObjectPool.stats(failed)
 assert(created == 1 and leased == 0 and available == 1)
+
+local played, stopped, callbacks = {}, {}, {}
+local next_play_id = 0
+local backend = {
+    play = function(url, properties, callback)
+        next_play_id = next_play_id + 1
+        played[next_play_id] = { url = url, properties = properties }
+        callbacks[next_play_id] = callback
+        return next_play_id
+    end,
+    stop = function(url, properties)
+        stopped[#stopped + 1] = properties.play_id
+    end,
+}
+local voices = AudioVoices.new(backend, 2)
+local ok, low_id = AudioVoices.play(voices, "/audio#low", 1, { gain = 0.2 })
+assert(ok and low_id == 1)
+local _, important_id = AudioVoices.play(voices, "/audio#important", 5)
+assert(important_id == 2)
+local rejected, reason = AudioVoices.play(voices, "/audio#equal", 1)
+assert(not rejected and reason == "priority")
+local replaced, high_id, evicted_id = AudioVoices.play(voices, "/audio#high", 3)
+assert(replaced and high_id == 3 and evicted_id == low_id)
+assert(stopped[1] == low_id)
+assert(not AudioVoices.finish(voices, low_id), "stale voice completion must not clear a replacement")
+callbacks[low_id](nil, nil, { play_id = low_id })
+assert(AudioVoices.active(voices) == 2)
+assert(AudioVoices.finish(voices, high_id))
+assert(not AudioVoices.finish(voices, high_id))
+local active, capacity = AudioVoices.active(voices)
+assert(active == 1 and capacity == 2)
+local stopped_count, failed_count = AudioVoices.stop_all(voices)
+assert(stopped_count == 1 and failed_count == 0)
+assert(AudioVoices.active(voices) == 0)
+local disabled = AudioVoices.new(backend, 0)
+local unavailable, unavailable_reason = AudioVoices.play(disabled, "/audio#x", 1)
+assert(not unavailable and unavailable_reason == "capacity")
+assert(not pcall(AudioVoices.new, {}, 2))
 
 print("Visual Core runtime modules passed")
