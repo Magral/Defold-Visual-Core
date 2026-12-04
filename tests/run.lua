@@ -81,3 +81,5 @@ require "tests.procedural_audio"
 require "tests.geometry"
 require "tests.scene_chunks"
 require "tests.planetary_visual_pipeline"
+
+require "tests.mobile_input"

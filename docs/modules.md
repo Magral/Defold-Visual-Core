@@ -59,6 +59,12 @@ local variation = flora_rng:float(0.9, 1.1)
 - [weather.lua](../visual_core/weather.lua) и [vegetation_motion.lua](../visual_core/vegetation_motion.lua) обеспечивают детерминированное движение частиц погоды и сегментной растительности.
 - [effects.lua](../visual_core/effects.lua) задаёт единый интерфейс применения и обновления GUI-материалов.
 
+## UI и ввод
+
+- [screen_layout.lua](../visual_core/screen_layout.lua) переводит Safe Area и вписывает эталонный экран; [label_layout.lua](../visual_core/label_layout.lua) размещает подписи без перекрытий.
+- [pointer_capture.lua](../visual_core/pointer_capture.lua) закрепляет pointer ID за UI-целью до завершения касания; [touch_gestures.lua](../visual_core/touch_gestures.lua) распознаёт tap, swipe и pinch.
+- [virtual_joystick.lua](../visual_core/virtual_joystick.lua) преобразует касание в ограниченный нормализованный вектор с deadzone. [Руководство по UI и вводу](ui-input.md).
+
 ## Runtime-компоненты
 
 - [gui_pool.lua](../visual_core/gui_pool.lua) переиспользует GUI-узлы с ограниченной ёмкостью.
