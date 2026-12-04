@@ -63,6 +63,16 @@
 Шейдер использует локальный `noise.glsl`; внешние изображения и сторонний код не добавляются.
 
 
+## Простые 2D-пересечения
+
+| Источник | Наблюдение | Решение |
+| --- | --- | --- |
+| [EXODUS, `sector_navigation.lua`](https://github.com/Magral/exodus/blob/abd7a34f5170e2e8a38f647086b2a08ff847db40/world/sector_navigation.lua) | Проверки круга около точки и пересечения отрезка с круглыми ледяными препятствиями | `geometry` получила чистые предикаты круга, отрезка и circle-AABB с обработкой касания. Ледяные полки и правила движения не переносились. |
+| [Arcane Genome, `dungeon.lua`](https://github.com/Magral/Arcane-Genome/blob/b93a171b2205a311f5d446187fd3d7b129e48512/game/dungeon.lua) | Триггеры рядом с точками, динамический круглый блокер и проходимость клеток | Добавлены общие расстояния и форма-круг/прямоугольник. Карта, игровая логика и выбор места появления остаются в данже. |
+| [Microgen, `simulation.lua`](https://github.com/Magral/Microgen/blob/3d0583ffefa43a5b191cadd59c88dc3be1330334/prototypes/defold/main/run/simulation.lua) и [Shattered Realms, `projectile.script`](https://github.com/Magral/Shattered-Realms/blob/a4fc624c91a8ed56b1b6833fe2344edba2a9e30a/combat/projectile.script) | Повторные запросы квадратов расстояния, радиусов взаимодействия и близости попадания | Общий API расширяет существующий `geometry.lua`; логика оружия, агро, урона и наград не включалась. |
+
+Предикаты написаны независимо и не используют Defold API. Суммарная полезность подтверждена запросами на нескольких игровых проектах.
+
 ## Фиксированный шаг времени
 
 | Источник | Наблюдение | Решение |

@@ -11,6 +11,66 @@ local function integer(n, low, high)
     return finite(n) and n % 1 == 0 and n >= low and n <= high
 end
 
+
+local function coordinates(...)
+    for index = 1, select("#", ...) do
+        assert(finite(select(index, ...)), "coordinates must be finite")
+    end
+end
+
+local function radius(value)
+    assert(finite(value) and value >= 0, "radius must be finite and non-negative")
+end
+
+function M.distance_squared(ax, ay, bx, by)
+    coordinates(ax, ay, bx, by)
+    local dx, dy = ax - bx, ay - by
+    return dx * dx + dy * dy
+end
+
+function M.point_in_circle(x, y, cx, cy, r)
+    coordinates(x, y, cx, cy)
+    radius(r)
+    local dx, dy = x - cx, y - cy
+    return dx * dx + dy * dy <= r * r
+end
+
+function M.circles_overlap(ax, ay, ar, bx, by, br)
+    coordinates(ax, ay, bx, by)
+    radius(ar); radius(br)
+    local dx, dy, sum = ax - bx, ay - by, ar + br
+    return dx * dx + dy * dy <= sum * sum
+end
+
+-- Returns squared distance to the closest point and the segment parameter in 0..1.
+function M.point_segment_distance_squared(px, py, ax, ay, bx, by)
+    coordinates(px, py, ax, ay, bx, by)
+    local dx, dy = bx - ax, by - ay
+    local length_squared = dx * dx + dy * dy
+    local t = length_squared > 0
+        and math.max(0, math.min(1, ((px - ax) * dx + (py - ay) * dy) / length_squared))
+        or 0
+    local nearest_x, nearest_y = ax + dx * t, ay + dy * t
+    local ox, oy = px - nearest_x, py - nearest_y
+    return ox * ox + oy * oy, t
+end
+
+function M.segment_intersects_circle(ax, ay, bx, by, cx, cy, r)
+    radius(r)
+    local distance_squared = M.point_segment_distance_squared(cx, cy, ax, ay, bx, by)
+    return distance_squared <= r * r
+end
+
+function M.circle_intersects_aabb(cx, cy, r, left, bottom, right, top)
+    coordinates(cx, cy, left, bottom, right, top)
+    radius(r)
+    assert(left <= right and bottom <= top, "invalid AABB bounds")
+    local nearest_x = math.max(left, math.min(right, cx))
+    local nearest_y = math.max(bottom, math.min(top, cy))
+    local dx, dy = cx - nearest_x, cy - nearest_y
+    return dx * dx + dy * dy <= r * r
+end
+
 -- Reuses a flat array of x,y pairs. Segment i joins vertex i to i+1, wrapping at the end.
 function M.ring(vertices, segments, radius, amplitude, phase)
     assert(integer(segments, 3, 128), "expected 3–128 segments")
