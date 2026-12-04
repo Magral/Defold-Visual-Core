@@ -55,4 +55,21 @@ assert(not geometry.circle_intersects_aabb(2.5, 2.5, 0.7, 0, 0, 2, 2))
 assert(not pcall(geometry.point_in_circle, 0, 0, 0, 0, -1))
 assert(not pcall(geometry.circle_intersects_aabb, 0, 0, 1, 2, 0, 1, 2))
 
+
+local targets = {
+    {x=2,y=0,active=true},
+    {x=-2,y=0,active=true},
+    {x=0.5,y=0,active=false},
+}
+local nearest, nearest_squared = geometry.nearest_point(targets, 0, 0, 2)
+assert(nearest == targets[3] and nearest_squared == 0.25)
+nearest, nearest_squared = geometry.nearest_point(targets, 0, 0, 2,
+    function(point) return point.active end)
+assert(nearest == targets[1] and nearest_squared == 4) -- inclusive range, first wins ties
+nearest, nearest_squared = geometry.nearest_point(targets, 0, 0, 1,
+    function(point) return point.active end)
+assert(nearest == nil and nearest_squared == nil)
+assert(not pcall(geometry.nearest_point, targets, 0, 0, -1))
+assert(not pcall(geometry.nearest_point, {{x=0}}, 0, 0))
+
 print("Procedural geometry functional tests passed")

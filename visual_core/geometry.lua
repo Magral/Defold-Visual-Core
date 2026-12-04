@@ -180,4 +180,29 @@ function M.route(points, spacing, closed, vertices)
     for i = #vertices, out + 1, -1 do vertices[i] = nil end
     return vertices
 end
+-- Returns the nearest accepted point in a dense array and its squared distance.
+-- Equal distances preserve array order.
+function M.nearest_point(points, x, y, max_distance, accept)
+    coordinates(x, y)
+    assert(type(points) == "table", "expected candidate array")
+    if max_distance ~= nil then radius(max_distance) end
+    assert(accept == nil or type(accept) == "function", "accept must be a function")
+    local limit_squared = max_distance and max_distance * max_distance or math.huge
+    local best, best_squared
+    for i = 1, #points do
+        local candidate = points[i]
+        assert(type(candidate) == "table", "expected candidate point")
+        coordinates(candidate.x, candidate.y)
+        if not accept or accept(candidate, i) then
+            local dx, dy = candidate.x - x, candidate.y - y
+            local distance_squared = dx * dx + dy * dy
+            if distance_squared <= limit_squared
+                and (best_squared == nil or distance_squared < best_squared) then
+                best, best_squared = candidate, distance_squared
+            end
+        end
+    end
+    return best, best_squared
+end
+
 return M
