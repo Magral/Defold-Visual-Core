@@ -68,6 +68,7 @@ local AudioVoices = require "visual_core.audio_voices"
 local GridSearch = require "visual_core.grid_search"
 local FixedStep = require "visual_core.fixed_step"
 local Random = require "visual_core.random"
+local Vector2 = require "visual_core.vector2"
 
 local weighted_entries = {
     { id = "never", chance = 0 },
@@ -226,6 +227,25 @@ local absent_x, absent_y = GridSearch.nearest_walkable(5, 3, 2, 2,
     function() return false end, 2)
 assert(absent_x == nil and absent_y == nil)
 assert(not pcall(GridSearch.nearest_walkable, 5, 3, 1, 1, can_walk, 6))
+
+local nx, ny, magnitude = Vector2.normalize(3, 4)
+near(nx, 0.6); near(ny, 0.8); near(magnitude, 5)
+nx, ny, magnitude = Vector2.normalize(0, 0)
+near(nx, 0); near(ny, 0); near(magnitude, 0)
+nx, ny, magnitude = Vector2.clamp_length(3, 4, 2)
+near(nx, 1.2); near(ny, 1.6); near(magnitude, 5)
+nx, ny, magnitude = Vector2.clamp_length(1, 0, 3)
+near(nx, 1); near(ny, 0); near(magnitude, 1)
+local mx, my, remaining, reached = Vector2.move_towards(0, 0, 10, 0, 3)
+near(mx, 3); near(my, 0); near(remaining, 7); assert(not reached)
+mx, my, remaining, reached = Vector2.move_towards(2, 4, 3, 4, 5)
+near(mx, 3); near(my, 4); near(remaining, 0); assert(reached)
+mx, my, remaining, reached = Vector2.move_towards(1, 2, 1, 2, 0)
+near(mx, 1); near(my, 2); near(remaining, 0); assert(reached)
+mx, my = Vector2.rotate(1, 0, math.pi / 2)
+near(mx, 0); near(my, 1)
+assert(not pcall(Vector2.clamp_length, 1, 2, -1))
+assert(not pcall(Vector2.normalize, 0/0, 1))
 
 local fixed = FixedStep.new(0.1, 0.5, 3)
 local ticks = {}
