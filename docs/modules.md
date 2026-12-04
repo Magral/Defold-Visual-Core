@@ -73,6 +73,8 @@ local variation = flora_rng:float(0.9, 1.1)
 
 - [fixed_step.lua](../visual_core/fixed_step.lua) распределяет ограниченные фиксированные шаги симуляции и возвращает долю для интерполяции; [API](fixed-step.md).
 
+- [save_slots.lua](../visual_core/save_slots.lua) переключает запись между двумя слотами, выбирает самую свежую проверенную ревизию и подтверждает новую запись чтением; [API](save-slots.md).
+
 - [audio_voices.lua](../visual_core/audio_voices.lua) распределяет ограниченные голоса коротких звуков по приоритету; [API](audio-voices.md).
 
 - [object_pool.lua](../visual_core/object_pool.lua) переиспользует временные Lua-объекты с конечным лимитом; [API](object-pool.md).
