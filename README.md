@@ -9,7 +9,8 @@
 | [sprite_surface_2d.material](visual_core/materials/sprite_surface_2d.material) | Normal mapping, specular/roughness, AO и emission в одном мобильном материале; [API](docs/surface-material-2d.md) |
 | [random.lua](visual_core/random.lua) | Детерминированные RNG-потоки, независимые ветви seed, выбор и перемешивание |
 | [noise.lua](visual_core/noise.lua) | Value/fBm/ridged/cellular noise и domain warping для процедурных полей |
-| [procedural_audio.lua](visual_core/procedural_audio.lua) | Детерминированные WAV-эффекты: формы волн, частотный sweep, ADSR, шум и ограничитель голосов; [API](docs/procedural-audio.md) |
+| [procedural_audio.lua](visual_core/procedural_audio.lua) | Детерминированные WAV-эффекты: формы волн, частотный sweep, ADSR и шум; [API](docs/procedural-audio.md) |
+| [audio_voices.lua](visual_core/audio_voices.lua) | Ограничение one-shot голосов и вытеснение по приоритету; [API](docs/audio-voices.md) |
 | [geometry.lua](visual_core/geometry.lua) | Кольца, кривые Безье и Catmull–Rom, равномерная выборка маршрутов; [API](docs/procedural-geometry.md) |
 | [scene_chunks.lua](visual_core/scene_chunks.lua) | Ограниченное разбиение визуальных описаний на чанки, отбор видимости, выбор LOD/impostor; [API](docs/scene-chunks.md) |
 | [color.lua](visual_core/color.lua) | Нормализованный RGBA, смешивание, градиенты, hex и premultiplied alpha |

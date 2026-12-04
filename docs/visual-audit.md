@@ -63,6 +63,15 @@
 Шейдер использует локальный `noise.glsl`; внешние изображения и сторонний код не добавляются.
 
 
+## Аудио и ограничение голосов
+
+| Источник | Что повторяется | Решение |
+| --- | --- | --- |
+| [Microgen, `prototypes/defold/main/run/audio.lua`](https://github.com/Magral/Microgen/blob/main/prototypes/defold/main/run/audio.lua) | Ограничение числа одновременных эффектов и защита важных cue от слабых | В библиотеку добавлен независимо написанный `audio_voices` с инъекцией backend-а Defold. Классификация игровых событий, gain конкретных клипов, движение организма и очереди Microgen не переносились. |
+| [EON, `scripts/audio_director.lua`](https://github.com/Magral/EON/blob/main/scripts/audio_director.lua) и [`audio_settings.lua`](https://github.com/Magral/EON/blob/main/scripts/audio_settings.lua) | Выбор эмбиента из состояния мира и настройки громкости | Биомная логика, состояние цивилизации и хранение настроек специфичны для EON; в общей библиотеке не дублируются. |
+
+Новый менеджер принимает URL, числовой приоритет и backend. Скопированного игрового кода и внешних зависимостей нет.
+
 ## Завершённые независимые технологии Visual Core
 
 | Компонент | Реализация и происхождение |
