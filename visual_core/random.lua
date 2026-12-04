@@ -73,6 +73,32 @@ function RNG:pick(values)
     return values[self:integer(1, #values)]
 end
 
+-- Entries are dense array items with a non-negative numeric weight field.
+function RNG:weighted_pick(entries, weight_key)
+    assert(type(entries) == "table" and #entries > 0 and #entries <= 4096,
+        "weighted_pick expects 1..4096 entries")
+    weight_key = weight_key or "weight"
+    assert(type(weight_key) == "string" and #weight_key > 0, "weight_key must be a non-empty string")
+
+    local total, last_positive = 0, nil
+    for index, entry in ipairs(entries) do
+        assert(type(entry) == "table", "weighted entries must be tables")
+        local weight = entry[weight_key]
+        assert(finite(weight) and weight >= 0, "weights must be finite and non-negative")
+        total = total + weight
+        assert(finite(total), "total weight must be finite")
+        if weight > 0 then last_positive = index end
+    end
+    assert(total > 0, "at least one weight must be positive")
+
+    local roll, cumulative = self:float(0, total), 0
+    for index, entry in ipairs(entries) do
+        cumulative = cumulative + entry[weight_key]
+        if roll < cumulative then return entry, index end
+    end
+    return entries[last_positive], last_positive
+end
+
 function RNG:shuffle(values)
     assert(type(values) == "table", "shuffle expects an array")
     local result = {}

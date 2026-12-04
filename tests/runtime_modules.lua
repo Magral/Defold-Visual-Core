@@ -67,6 +67,28 @@ local ObjectPool = require "visual_core.object_pool"
 local AudioVoices = require "visual_core.audio_voices"
 local GridSearch = require "visual_core.grid_search"
 local FixedStep = require "visual_core.fixed_step"
+local Random = require "visual_core.random"
+
+local weighted_entries = {
+    { id = "never", chance = 0 },
+    { id = "common", chance = 0.75 },
+    { id = "rare", chance = 0.25 },
+}
+local weighted_a, weighted_b = Random.new(712), Random.new(712)
+for _ = 1, 32 do
+    local entry_a, index_a = weighted_a:weighted_pick(weighted_entries, "chance")
+    local entry_b, index_b = weighted_b:weighted_pick(weighted_entries, "chance")
+    assert(index_a == index_b and entry_a.id == entry_b.id, "weighted selection should be deterministic")
+    assert(index_a ~= 1 and (index_a == 2 or index_a == 3), "zero-weight entry must never be selected")
+end
+local selected, selected_index = Random.new(19):weighted_pick({
+    { id = "first", weight = 0 }, { id = "second", weight = 3 },
+})
+assert(selected.id == "second" and selected_index == 2)
+assert(not pcall(function() Random.new(1):weighted_pick({ { weight = 0 }, { weight = 0 } }) end))
+assert(not pcall(function() Random.new(1):weighted_pick({ { weight = -1 } }) end))
+assert(not pcall(function() Random.new(1):weighted_pick({ { chance = 1 } }, "weight") end))
+
 local allocation = 0
 local group = Pool.new(function(_, index)
     allocation = allocation + 1
